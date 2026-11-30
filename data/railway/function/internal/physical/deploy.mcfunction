@@ -1,3 +1,4 @@
+$data modify storage railway:deploy status set value {train:$(id),network:$(network),section:$(section),step:"validation"}
 $execute unless data storage railway:deploy raw{train:$(id),network:$(network),section:$(section)} run return 0
 $data modify storage railway:scratch ctx set value {id:$(id)}
 $execute unless data storage railway:state trains.t$(id) run return 0
@@ -37,6 +38,7 @@ $execute as @e[tag=railway.cart,scores={rw.train=$(id)}] on passengers run score
 execute unless score #dp_riders rw.sys matches 0 run return 0
 $execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] store result score #dp_identity rw.sys run function railway:internal/physical/deploy_identity with storage railway:deploy ctx
 execute unless score #dp_identity rw.sys matches 1 run return 0
+data modify storage railway:deploy status.step set value "admission"
 $data modify storage railway:authority_work ctx set value {network:$(network),train:$(id)}
 function railway:internal/authority/register_client with storage railway:authority_work ctx
 $execute unless data storage railway:authority networks.n$(network).clients.c$(id){state:"idle"} run return 0
@@ -46,12 +48,14 @@ execute unless score #dp_grant rw.sys matches 1 run return 0
 $data modify storage railway:authority_work dispatch set value {network:$(network)}
 function railway:internal/authority/process with storage railway:authority_work dispatch
 $execute unless data storage railway:authority networks.n$(network).clients.c$(id){state:"granted"} run return run function railway:internal/physical/deploy_denied with storage railway:deploy ctx
+data modify storage railway:deploy status.step set value "placement"
 # Journal before any entity relocation. Failure retains the claimed resources.
 $data modify storage railway:state trains.t$(id).deployment set value {network:$(network),section:$(section),state:"placing"}
-$execute store result storage railway:deploy ctx.x double 1 run data get storage railway:authority networks.n$(network).origin[0]
-$execute store result storage railway:deploy ctx.y double 1 run data get storage railway:authority networks.n$(network).origin[1]
-$execute store result storage railway:deploy ctx.z double 1 run data get storage railway:authority networks.n$(network).origin[2]
-$execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] store result score #dp_done rw.sys run function railway:internal/physical/deploy_commit with storage railway:deploy ctx
+$data modify storage railway:deploy ctx.x set from storage railway:authority networks.n$(network).origin[0]
+$data modify storage railway:deploy ctx.y set from storage railway:authority networks.n$(network).origin[1]
+$data modify storage railway:deploy ctx.z set from storage railway:authority networks.n$(network).origin[2]
+$execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] store result score #dp_done rw.sys run function railway:internal/physical/deploy_position with storage railway:deploy ctx
 execute unless score #dp_done rw.sys matches 1 run return 0
+data modify storage railway:deploy status.step set value "ready"
 data modify storage railway:api result set value {ok:1b}
 return 1

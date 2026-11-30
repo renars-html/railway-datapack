@@ -17,7 +17,7 @@ def compiled_fixture():
  v.fn('api/path/compile_geometry',{'path':1})
  while 'active_job' in v.data['railway:geometry']:v.fn('internal/geometry/worker')
  meta=v.data['railway:geometry']['paths']['p1']['metadata'];assert meta['count']==1812
- for k,val in {'#base_length':meta['count'],'#base_fine':meta['fine_length'],'#base_factor':meta['speed_factor'],'#base_max':meta['max_velocity']}.items():v.score[k,'rw.sys']=val
+ for k,val in {'#base_length':1598,'#base_fine':1598000,'#base_factor':2499,'#base_max':8003}.items():v.score[k,'rw.sys']=val
  v.fn('internal/geometry/restore_base')
  v.data['railway:stations']={'stations':{'s1':{'sample':100,'profile':1,'geometry':1},'s2':{'sample':1000,'profile':1,'geometry':1}}}
  assert v.fn('api/route/create_path',{'path':1,'stops':[1,2],'speed':7.5,'accel':2.5,'decel':2.5,'dwell':100})[1]
@@ -25,21 +25,23 @@ def compiled_fixture():
  assert v.data['railway:routes']['routes']['r1']['state']=='ready'
  return v
 
-def world(base,count=20,suite="start"):
+def world(base,count=20,suite="start",*,train=1,task_next=0,origin=None,progress=400000):
+ origin=[0,64,0] if origin is None else list(origin)
  v=WorldVM();v.data=copy.deepcopy(base.data);v.score=copy.deepcopy(base.score)
  meta=v.data['railway:geometry']['paths']['p1']['metadata']
- marker={'id':'minecraft:marker','UUID':[1,2,3,4],'Tags':['railway.active','railway.controller'],'Pos':[0,64,0],'data':{'path_geometry':copy.deepcopy(meta)},'_scores':{'rw.train':1,'rw.count':count,'rw.geom':1,'rw.pos':400000,'rw.phase':400,'rw.vel':0,'rw.run':0,'rw.epoch':1,'rw.override':0,'rw.emerg':0,'rw.signal':0,'rw.recover':0,'rw.traffic':0,'rw.route':1}}
- player={'id':'minecraft:player','UUID':[4,5,6,7],'gamemode':'creative','Pos':[0,64,0],'Tags':[]}
+ marker={'id':'minecraft:marker','UUID':[1,2,3,4],'Tags':['railway.active','railway.controller'],'Pos':origin.copy(),'data':{'path_geometry':copy.deepcopy(meta)},'_scores':{'rw.train':train,'rw.count':count,'rw.geom':1,'rw.pos':progress,'rw.phase':progress//1000,'rw.vel':0,'rw.run':0,'rw.epoch':1,'rw.override':0,'rw.emerg':0,'rw.signal':0,'rw.recover':0,'rw.traffic':0,'rw.route':1}}
+ player={'id':'minecraft:player','UUID':[4,5,6,7],'gamemode':'creative','Pos':origin.copy(),'Tags':[]}
  carts=[];members=[]
  for i in range(count):
   uid=[10+i,0,0,1];members.append({'uuid':uid,'index':i})
-  e={'id':'minecraft:chest_minecart' if i==count-1 else 'minecraft:minecart','UUID':uid,'Pos':[0,64,0],'Tags':['railway.cart'],'_scores':{'rw.train':1,'rw.car':i}}
+  e={'id':'minecraft:chest_minecart' if i==count-1 else 'minecraft:minecart','UUID':uid,'Pos':origin.copy(),'Tags':['railway.cart'],'_scores':{'rw.train':train,'rw.car':i}}
   if i==count-1:e['Items']=[{'Slot':0,'id':'minecraft:diamond','count':13}]
   carts.append(e)
  v.entities=[marker,player]+carts
- v.data['railway:state']={'next_train':1,'trains':{'t1':{'controller':marker['UUID'],'carts':members,'state':'stopped','route':1,'service_route':1}}}
- v.switch(marker);v.fn('internal/movement/ensure_motion');v.fn('internal/recovery/ensure');v.fn('internal/routes/assign_controller',{'id':1,'route':1})
- v.switch(player);assert v.fn('api/test/'+suite,{'train':1})[1],v.data.get('railway:api')
+ v.data['railway:state']={'next_train':train,'trains':{'t'+str(train):{'controller':marker['UUID'],'carts':members,'state':'stopped','route':1,'service_route':1}}}
+ v.switch(marker);v.fn('internal/geometry/prepare_controller');v.fn('internal/movement/ensure_motion');v.fn('internal/recovery/ensure');v.fn('internal/routes/assign_controller',{'id':train,'route':1})
+ v.data['railway:tasks']['next_id']=task_next
+ v.switch(player);assert v.fn('api/test/'+suite,{'train':train})[1],v.data.get('railway:api')
  return v,marker,player,carts
 
 def tick(v,m):
@@ -103,7 +105,7 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==20,report(v)
+  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==21,report(v)
   assert not v.data['railway:authority']['networks']
   assert v.reloads==5
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0

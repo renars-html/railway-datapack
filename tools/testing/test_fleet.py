@@ -32,7 +32,7 @@ def main():
   if stage not in saved and 'active' in v.data['railway:tasks']:saved[stage]=clone_fleet(v)
   if 'active' not in v.data['railway:tasks']:break
  else:raise AssertionError(report(v))
- assert report(v)['state']=='passed' and report(v)['checks_passed']==12 and report(v)['suite']==20,report(v)
+ assert report(v)['state']=='passed' and report(v)['checks_passed']==12 and report(v)['suite']==21,report(v)
  assert report(v)['reloads_verified']==1 and v.reloads==1
  assert not v.data['railway:authority'].get('networks',{}) and v.data['railway:tasks']['fleet_pool']['ready']==1
  assert len([e for e in v.entities if 'railway.active' in e.get('Tags',[])])==1

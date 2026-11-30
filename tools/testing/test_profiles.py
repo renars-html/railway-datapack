@@ -24,7 +24,7 @@ def main():
  assert [(s['station'],s['sample']) for s in obj['stops']]==[(s['station'],s['sample']) for s in source['stops']]
  assert obj['geometry']==1 and obj['count']==source['count']
  assert obj['stops'][0]['center_braking_point']!=source['stops'][0]['center_braking_point']
- assert obj['cruise']==20000000//base.score['#base_factor','rw.sys'] and obj['accel']==60 and obj['brake']==40
+ assert obj['cruise']==20000000//base.data['railway:geometry']['paths']['p1']['metadata']['speed_factor'] and obj['accel']==60 and obj['brake']==40
  assert obj['cache'].startswith('p1_g1_') and obj['cache']!=source['cache']
  assert base.data['railway:routes']['routes']['r1']==source
  assert base.score['#speed_factor','rw.sys']==base.score['#base_factor','rw.sys']

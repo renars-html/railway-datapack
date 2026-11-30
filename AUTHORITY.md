@@ -129,10 +129,12 @@ remains deferred.
 ## Automated acceptance
 
 Cycles 17–19 passed in Minecraft, covering logical handover and real single-train
-movement/service. Suite 20 adds `api/test/fleet {train:T}`: 12 checks/one verified
+movement/service. Suite 21 retains `api/test/fleet {train:T}`: 12 checks/one verified
 reload with two real controllers. It uses the existing train plus a reusable empty
 20-cart normal-cart peer, proving following hold/restart, occupied tail retention,
-resource transfer and a full shared circuit. See [TESTING.md](TESTING.md).
+resource transfer and a full shared circuit. Cycle 20 failed during initial placement; cycle 21 fixes native coordinate
+centering and provides guarded recovery/retry of the retained domain.
+See [TESTING.md](TESTING.md).
 
 Previous scopes remain unchanged in size: `api/test/authority` 26/two reloads,
 `api/test/physical` 18/two, `api/test/start` 52/five. `reloads_verified` requires
@@ -160,3 +162,9 @@ A 1-cart primary plus 20-cart peer verifies independent counts; insufficient
 Existing handover tests retain per-write replay and interleaving coverage. These
 are command-subset interpreter checks, not Minecraft parser, native physics or
 filesystem crash-consistency guarantees.
+
+`api/test/retry` may repair only the known retained initial-placement case after
+proving that both intended body footprints are already owned by the original
+trains. It never acquires someone else's authority, releases uncertain track or
+spawns replacement members. `test_positions.py` reproduces the reported suite-20
+failure and requires an unchanged-UUID/cargo recovery followed by a full fleet pass.

@@ -21,3 +21,7 @@
   branch is acceptable; currently use `dev/movement-fixture`.
 - Minecraft must ignore development artifacts: use Markdown/Python outside data
   for documentation/tools. Only actual runtime resources belong under data.
+
+- Movement/deployment regressions must model native numeric macro formatting and
+  integer X/Z centering. Cover nonzero/negative/fractional origins and distinct
+  base/selected path lengths; matching origin-zero fixtures alone are insufficient.

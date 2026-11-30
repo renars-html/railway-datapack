@@ -18,4 +18,5 @@ execute store result score #dp_allowed rw.sys run function railway:internal/task
 execute unless score #dp_allowed rw.sys matches 1 run return 0
 execute store result score #dp_api_done rw.sys run function railway:internal/physical/deploy with storage railway:deploy ctx
 execute unless score #dp_api_done rw.sys matches 1 run data modify storage railway:api result set value {ok:0b,error:"Deployment refused. A placing journal, if present, retains its grant for repair."}
+execute unless score #dp_api_done rw.sys matches 1 if data storage railway:deploy status run data modify storage railway:api result.deployment set from storage railway:deploy status
 return run scoreboard players get #dp_api_done rw.sys

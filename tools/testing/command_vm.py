@@ -6,6 +6,13 @@ def snbt(s):
  s=re.sub(r'([{,])\s*([A-Za-z_][A-Za-z0-9_]*):',r'\1"\2":',s)
  s=re.sub(r'(-?\d+)[bBsSlLfFdD](?=[,}\]]|$)',r'\1',s)
  return json.loads(s)
+def macro_string(value):
+ # Minecraft formats standalone numeric macro arguments without trailing .0.
+ if isinstance(value,float):
+  return format(value,'.15f').rstrip('0').rstrip('.') if value else '0'
+ if isinstance(value,(dict,list)):return json.dumps(value,separators=(',',':'))
+ return str(value)
+
 def match(a,b):
  if isinstance(b,dict):return isinstance(a,dict) and all(k in a and match(a[k],v) for k,v in b.items())
  return type(a)==type(b) and a==b
@@ -76,7 +83,7 @@ class VM:
    if not line or line.startswith('#'):continue
    if line.startswith('$'):
     assert '$(' in line, f'{name}: macro command without a variable'
-    line=re.sub(r'\$\((\w+)\)',lambda m:json.dumps(args[m[1]],separators=(',',':')) if isinstance(args[m[1]],(dict,list)) else str(args[m[1]]),line[1:])
+    line=re.sub(r'\$\((\w+)\)',lambda m:macro_string(args[m[1]]),line[1:])
     line=re.sub(r'(g|n|e|p|j)"(\d+)"',r'\1\2',line)
    if re.search(r'\][{]',line):
     if not hasattr(self,'parse_errors'):self.parse_errors=[]

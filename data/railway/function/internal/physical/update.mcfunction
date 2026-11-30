@@ -8,6 +8,7 @@ execute store result score #pa_ready rw.sys run function railway:internal/physic
 execute unless score #pa_ready rw.sys matches 1 run return 0
 execute store result score #pa_ready rw.sys run function railway:internal/physical/footprint with storage railway:physical_work ctx
 execute unless score #pa_ready rw.sys matches 1 run return 0
+function railway:internal/physical/clear_fault with storage railway:physical_work ctx
 scoreboard players set @s rw.authdirty 0
 scoreboard players operation @s rw.authpos = @s rw.pos
 function railway:internal/physical/select_plan

@@ -1,42 +1,50 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms cycle 19 passed with expected values. The passed
-single-train gates now include physical authority, forward-only rolling grants,
-compatible ordered station service, exact station centers, reload/dwell recovery
-and independent signal/manual departure holds. Logical handover passed cycle 17.
-Automated in-Minecraft scenarios remain required for **all backend and command
-work**; manual checks are reserved for survival UI and final player interactions.
-Offline tests supplement actual parsing, physics and reload behavior.
+Status: cycles 17–19 passed. Cycle 20 failed during initial peer deployment after
+two checks, leaving both trains held and its test domain retained. The failure is
+reproduced offline with the reported task 8, trains 9/10 and network 7.
 
-Cycle 20 adds a deliberately bounded **two-controller, same-direction, same-loop**
-adapter. Controller UUID/readiness checks are per train. All active controllers
-must share the same version-2 physical domain, geometry and origin, with at most
-two admitted. A new `api/train/deploy` reserves the complete admission window before
-relocating an existing unassigned consist to a selected section; denial leaves its
-entities in place. Placement is journaled and uncertain grants remain held.
-Version-1 layouts remain single-controller. Disjoint half-loop admission windows
-are required for the second controller; the current loop cannot admit two 64-cart
-envelopes. Existing single-train 64-cart support is retained.
+Root cause: Minecraft strips `.0` from standalone numeric macro arguments and
+centers integer absolute X/Z coordinates by half a block. Deployment therefore
+shifted the peer's controller origin; the fault-freeze routine used the same
+coordinate form and displaced both consists off track. Earlier interpreter tests
+modeled integer vectors as exact numbers, so missed the error. They also made the
+base and selected path lengths identical, hiding a second deployment bug: progress
+was normalized against the base loop before selecting the assigned geometry.
 
-The new [cycle 20 gate](TESTING.md), `api/test/fleet`, has 12 checks and one verified
-reload. It uses the existing 20-cart train plus one reusable 20-cart normal-cart
-peer. It holds the leader, verifies exact following braking/occupancy, reloads both
-intents, starts the leader, observes automatic following and a real tail-to-follower
-resource transfer, and runs both through a full shared circuit. Healthy cleanup
-parks the empty peer and restores the original service held. The same UUIDs are
-reused on repeat runs; missing members/riders/uncertain origin retain leases for
-explicit repair. This in-game gate is pending. Previous scopes remain available:
-physical/service 18 checks/two reloads; combined 52/five; logical authority 26/two.
+Cycle 21 copies stored origin coordinates without integer conversion and uses a
+literal decimal zero origin plus relative macro offsets for deployment, parking
+and fault freeze. Geometry is selected before motion normalization, with an
+explicit requested/actual progress check. Persistent authority faults log once
+until readiness returns, and failed deployment reports retain its substage,
+progress and origin for diagnosis. The interpreter now models native macro number
+formatting and integer-coordinate centering; its base outer loop differs from the
+selected detour. Placement/cleanup tests cover all eight sections at negative,
+integer and fractional origins.
 
-Next: validate this physical two-train gate, then map shared physical resources
-across overlapping path/direction variants and prove holding/exit regions before
-opposing traffic or physical switch actuation. Refine section granularity and
-capacity profiles for higher speeds/long consists before raising controller limits.
-Independent networks/origins, loading reference counts, dedicated-server recovery
-and fleet profiling remain subsequent work. This does not establish general
-shared-network safety, deadlock freedom or high-double-digit capacity. See
-[PHYSICAL.md](PHYSICAL.md).
+`api/test/retry {task:8}` provides a guarded one-command recovery for the reported
+retained state. It validates existing UUIDs and the immutable journal/domain,
+checks both intended body footprints are already owned, then realigns the original
+members, performs validated cleanup and starts a fresh fleet scenario. Missing
+members, a changed fixture origin, missing journal or unowned destination refuse
+relocation/release. No replacement carts are spawned; the old report stays failed
+and records repair/cleanup separately. The [cycle 21 gate](TESTING.md) remains
+12 checks/one verified reload with two real 20-cart controllers. It is pending
+in-game confirmation; repeated and recovery runs reuse the same peer UUIDs.
+
+Automated in-Minecraft scenarios remain required for **all backend/command work**.
+Manual checks are for survival UI and final player interactions. Offline checks
+supplement real parsing, physics and reload behavior. The previous physical/service
+scope remains 18 checks/two reloads, combined 52/five, logical authority 26/two.
+
+The physical adapter remains limited to two same-direction trains on one declared
+simple loop/domain/origin with sufficient disjoint admission windows. Next: pass
+this repair gate, then shared physical IDs across overlapping paths/directions,
+holding/exit proof and locked switch actuation. Granular capacity profiles,
+independent networks, loading reference counts, server recovery and fleet profiling
+remain subsequent work. Do not infer general network safety, deadlock freedom or
+high-double-digit capacity from this fixture.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend

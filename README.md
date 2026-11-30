@@ -97,7 +97,7 @@ verified reload with two real trains. It creates one reusable empty 20-cart peer
 then parks it after healthy cleanup; original cargo/membership are preserved.
 `api/test/physical` retains 18 movement/service checks and two reloads;
 `api/test/authority` retains 26 logical reservation checks/two reloads;
-`api/test/start` retains the combined 52 checks/five reloads. Suite 20 reports
+`api/test/start` retains the combined 52 checks/five reloads. Suite 21 reports
 `reloads_verified` only after observed load epoch changes. Follow
 [TESTING.md](TESTING.md) for the short acceptance gate.
 
@@ -115,3 +115,13 @@ It compiles/reuses shared profile caches in bounded jobs. It does not reread
 possibly moved/deleted station registrations or alter trains using the source.
 A bound train may assign the ready variant while stopped if speed/braking/geometry
 fit its compiled authority limits; clearing service retains its track ownership.
+
+Cycle 21 fixes the suite-20 initial placement failure: native integer-coordinate
+centering shifted the peer origin and fault holding shifted the carts. Deployment,
+freeze and parking now use relative offsets from an explicit decimal origin and
+preserve stored coordinate fractions. Selected geometry is loaded before progress
+normalization. For the reported retained run, update/reload and use
+`api/test/retry {task:8}`; it verifies owned destinations and original UUIDs,
+realigns existing members and automatically reruns the fleet test. See
+[TESTING.md](TESTING.md). `test_positions.py` reproduces and repairs the actual IDs;
+no replacement carts or inventory snapshots are written during recovery.

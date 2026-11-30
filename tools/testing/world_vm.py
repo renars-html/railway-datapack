@@ -38,6 +38,9 @@ class WorldVM(VM):
   if value is None:return False
   if '..' not in rg:return value==float(rg)
   lo,hi=rg.split('..');return (not lo or value>=float(lo)) and (not hi or value<=float(hi))
+ @staticmethod
+ def coordinates(coords,origin):
+  return [origin[i]+float(t[1:] or 0) if t.startswith('~') else float(t)+(0.5 if i!=1 and re.fullmatch(r'-?\d+',t) else 0) for i,t in enumerate(coords)]
  def cmd(self,line):
   if line=='reload':
    self.reloads+=1
@@ -50,7 +53,7 @@ class WorldVM(VM):
   if line.startswith('teleport @s ~'):
    ts=line.split();self.current['Pos']=[self.origin[i]+float(t[1:] or 0) for i,t in enumerate(ts[2:5])];return 1,True
   if line.startswith('teleport @s ') and not line.split()[2].startswith('@'):
-   coords=line.split()[2:5];self.current['Pos']=[self.origin[i]+float(t[1:] or 0) if t.startswith('~') else float(t) for i,t in enumerate(coords)];return 1,True
+   coords=line.split()[2:5];self.current['Pos']=self.coordinates(coords,self.origin);return 1,True
   if line.startswith('tag @s '):
    _,_,op,tag=line.split();tags=self.current.setdefault('Tags',[])
    if op=='add' and tag not in tags:tags.append(tag)
@@ -102,7 +105,7 @@ class WorldVM(VM):
     return self.store(stores,result)
    elif op=='positioned':
     coords=ts[i:i+3];i+=3;old=self.origin.copy()
-    self.origin=[old[j]+float(t[1:] or 0) if t.startswith('~') else float(t) for j,t in enumerate(coords)]
+    self.origin=self.coordinates(coords,old)
     try:result=self.execute(ts[i:],run)
     finally:self.origin=old
     return self.store(stores,result)

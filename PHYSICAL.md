@@ -106,7 +106,10 @@ UUIDs, canonical arguments, counts/caps, controller identity, geometry/profile,
 shared origin and absence of candidate passengers are checked first. Cargo and
 member order are preserved. Deployment uses the layout's origin/path and chooses
 up to default 7.5 b/s with compatible braking; it starts held. Placement is journaled
-before relocation. A failure after granting retains the authority for manual repair;
+before relocation. Origin components are copied directly; absolute numeric macro
+vectors are avoided because Minecraft centers integers on X/Z. Geometry globals
+are selected before progress normalization, and requested progress must survive
+unchanged. A failure after granting retains the authority for manual repair;
 it does not roll back uncertain occupancy or spawn replacements. Normal start can
 then operate each deployed controller independently. Every tick refuses mismatched
 active domains/geometries/origins or excess controller count.
@@ -154,3 +157,27 @@ change. Wait for ready status, then use `api/train/assign_route` on a fully stop
 compatible bound train. Creation does not grant authority or bypass profile caps.
 Signal/manual holds independently block departure; reload validates both service
 cache and physical ownership before resuming saved intent.
+
+## Retained suite-20 placement recovery
+
+```mcfunction
+/function railway:api/test/retry {task:8}
+```
+
+For a finished failed fleet task this first attempts normal validated cleanup.
+The known suite-20 stage-32/two-check defect may then receive guarded position
+repair. The task/domain/pool/journal must match, every original member/controller
+UUID must be loaded and unique, the current fixture origin/profile/geometry must
+match, and both complete intended footprints must already be owned. The primary
+uses its saved safe progress; the peer uses the section in its placement journal.
+Both are held throughout; proof precedes all relocation. Healthy server poses are
+required before cleanup releases the domain. The original service is restored and
+a fresh fleet test starts using the existing peer. The failed historical report
+records repair separately and never changes into a pass.
+
+Missing members, changed fixtures, unknown authority or unexpected riders refuse
+repair and retain leases. This is a narrow operator test-recovery path, not a way
+to bypass normal admission or repair arbitrary physical malfunctions. Fault holding
+uses the same corrected coordinate rules and reports an unchanged authority fault
+once until readiness returns. Deployment failures include substage/progress/origin
+diagnostics in task status.

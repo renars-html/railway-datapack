@@ -16,9 +16,9 @@ execute unless score #ft_peer_controllers rw.sys matches 1 run return 0
 $execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(peer)}] at @s store result score #ft_peer_clean rw.sys run function railway:internal/tasks/fleet_cleanup_peer_check with storage railway:fleet_work peer_cleanup
 execute unless score #ft_peer_clean rw.sys matches 1 run return 0
 # All identity, membership, origin and pose proofs precede relocation/removal of the peer.
-$execute store result storage railway:fleet_work peer_cleanup.x double 1 run data get storage railway:authority networks.n$(network).origin[0]
-$execute store result storage railway:fleet_work peer_cleanup.y double 1 run data get storage railway:authority networks.n$(network).origin[1]
-$execute store result storage railway:fleet_work peer_cleanup.z double 1 run data get storage railway:authority networks.n$(network).origin[2]
+$data modify storage railway:fleet_work peer_cleanup.x set from storage railway:authority networks.n$(network).origin[0]
+$data modify storage railway:fleet_work peer_cleanup.y set from storage railway:authority networks.n$(network).origin[1]
+$data modify storage railway:fleet_work peer_cleanup.z set from storage railway:authority networks.n$(network).origin[2]
 scoreboard players set #ft_parked rw.sys 0
 $execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(peer)}] run function railway:internal/tasks/fleet_park_at with storage railway:fleet_work peer_cleanup
 execute unless score #ft_parked rw.sys matches 20 run return 0
