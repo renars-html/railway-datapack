@@ -6,5 +6,5 @@ scoreboard players set @s rw.signal 0
 function railway:internal/tasks/check_consist with storage railway:task_work ctx
 $execute if data storage railway:tasks tasks.t$(task).report{state:"failed"} run return run function railway:internal/tasks/finish with storage railway:task_work ctx
 $data modify storage railway:tasks tasks.t$(task).report.checks append value "membership_cargo_server_positions"
-$data modify storage railway:tasks tasks.t$(task).report.state set value "passed"
-function railway:internal/tasks/finish with storage railway:task_work ctx
+function railway:internal/tasks/authority_init with storage railway:task_work ctx
+function railway:internal/tasks/next with storage railway:task_work ctx

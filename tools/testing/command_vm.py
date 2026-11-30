@@ -59,7 +59,7 @@ class VM:
    return False
   if mode=='set':
    old=parent.get(key) if isinstance(parent,dict) else parent[key]
-   if match(old,value):return False
+   if old==value:return False
    parent[key]=copy.deepcopy(value);return True
   target=parent.setdefault(key,[]) if isinstance(parent,dict) else parent[key]
   if not isinstance(target,list) or not value:return False

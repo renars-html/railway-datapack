@@ -17,12 +17,14 @@ cart compositions, fractional movement, physical speed/rates, manual/signal hold
 service/emergency control, saved train-center stations, immutable graphs and
 waypoint-aware Dijkstra, shared geometry compilation, automatic ordered service,
 profile caches, persistent fixture loading, revalidated automatic recovery,
-conditional section stops and a persistent one-command regression runner.
+conditional section stops, shared conflict reservation APIs and a persistent
+one-command regression runner.
 
 Function namespaces: `api/train/` for train operations, `api/route/` for service
 routes, `api/graph/` and `api/path/` for topology/geometry, `api/network/` for fixture
 loading, `api/task/` for task status/cancellation, `api/test/` for Creative regression,
-`api/traffic/` for prototype section controls, `dev/` for fixtures, and `internal/`
+`api/traffic/` for prototype section controls, `api/authority/` for shared
+resource reservations, `dev/` for fixtures, and `internal/`
 for implementation. These remain
 operator APIs; ownership enforcement and survival interactions are future work.
 
@@ -31,8 +33,8 @@ The small/large/branch builders are destructive test fixtures (documented in pri
 tests). The branch fixture uses a 76×36×6 volume; old terrain cannot be restored.
 The current test harness permits one bound train and sets switches only while
 stopped/unoccupied. Eight geometry-scoped sections now support conditional stops and tail-clear
-occupancy for the single controller. Shared physical conflict reservations,
-simultaneous trains and runtime switch locks are next.
+occupancy for the single controller. The shared conflict reservation service is now implemented separately; connecting
+it to simultaneous moving trains and physical switch actuation is next.
 
 ## Current controls
 
@@ -82,3 +84,13 @@ Developers can run `python tools/testing/test_backend.py` without dependencies.
 It executes actual function sources in a limited command interpreter, including
 1/20/64-cart task scenarios. Minecraft command parsing, rendering and riders still
 require the in-game gate. Diagnostic assertions add work only while a task runs.
+
+Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
+manual checks are reserved for survival UI and final player interactions. Use `api/test/authority {train:T}` for a focused 17-check reservation scenario
+with one reload (normally seconds). `api/test/start {train:T}` retains the full
+25-check integration scenario with two reloads and real train movement. Both use
+a task-owned isolated logical-client network.
+See [AUTHORITY.md](AUTHORITY.md) for the reservation API and its integration limits.
+Run `python tools/testing/test_authority.py` for the additional deterministic API
+invariant suite. These checks do not yet demonstrate two moving trains sharing
+physical track.

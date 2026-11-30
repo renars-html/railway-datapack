@@ -9,7 +9,7 @@ def compiled_fixture():
  v=WorldVM()
  for k,val in {'#thousand':1000,'#two':2,'#eight':8,'#sixteen':16,'#base_profile':1,'#profile':1,'#negative':-1,'#fifty':50,'#fivehundred':500,'#epoch':1,'#tick':0}.items():v.score[k,'rw.sys']=val
  v.score['#offset','rw.dev']=13;v.score['#ten','rw.dev']=10
- for fn in ('graph','routes','geometry','tasks','traffic'):v.fn('internal/'+fn+'/init')
+ for fn in ('graph','routes','geometry','tasks','traffic','authority'):v.fn('internal/'+fn+'/init')
  v.fn('api/graph/create');graph=v.score['#g_id','rw.sys']
  v.data['railway:branch_fixture']={'graph':graph,'profile':1}
  v.fn('dev/internal/branch_graph');v.fn('dev/internal/branch_edge_data',{'graph':graph,'profile':1})
@@ -25,7 +25,7 @@ def compiled_fixture():
  assert v.data['railway:routes']['routes']['r1']['state']=='ready'
  return v
 
-def world(base,count=20):
+def world(base,count=20,suite="start"):
  v=WorldVM();v.data=copy.deepcopy(base.data);v.score=copy.deepcopy(base.score)
  meta=v.data['railway:geometry']['paths']['p1']['metadata']
  marker={'id':'minecraft:marker','UUID':[1,2,3,4],'Tags':['railway.active','railway.controller'],'Pos':[0,64,0],'data':{'path_geometry':copy.deepcopy(meta)},'_scores':{'rw.train':1,'rw.count':count,'rw.geom':1,'rw.pos':400000,'rw.phase':400,'rw.vel':0,'rw.run':0,'rw.epoch':1,'rw.override':0,'rw.emerg':0,'rw.signal':0,'rw.recover':0,'rw.traffic':0,'rw.route':1}}
@@ -39,7 +39,7 @@ def world(base,count=20):
  v.entities=[marker,player]+carts
  v.data['railway:state']={'trains':{'t1':{'controller':marker['UUID'],'carts':members,'state':'stopped','route':1,'service_route':1}}}
  v.switch(marker);v.fn('internal/movement/ensure_motion');v.fn('internal/recovery/ensure');v.fn('internal/routes/assign_controller',{'id':1,'route':1})
- v.switch(player);assert v.fn('api/test/start',{'train':1})[1],v.data.get('railway:api')
+ v.switch(player);assert v.fn('api/test/'+suite,{'train':1})[1],v.data.get('railway:api')
  return v,marker,player,carts
 
 def tick(v,m):
@@ -102,14 +102,15 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==8,report(v)
-  assert v.reloads==1
+  assert len(report(v)['checks'])==25 and report(v)['checks_passed']==25 and report(v)['suite']==15,report(v)
+  assert not v.data['railway:authority']['networks']
+  assert v.reloads==2
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0
   assert v.score['@s','rw.route']==1 and v.score['@s','rw.traffic']==0
   assert c[-1]['Items'][0]['count']==13
   assert all(b['owner']==b['external']==b['external_owner']==0 for b in v.data['railway:traffic']['paths']['p1']['blocks'].values())
   assert 'cargo' not in v.data['railway:tasks']['tasks']['t1']
-  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, one reload, 8 checks, restored held service and clean occupancy.',flush=True)
+  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, two reloads, 25 checks, restored held service and clean occupancy.',flush=True)
  # Stop/preemption and explicit cancellation have the same journaled cleanup path.
  for phase in (0,4,7,12):
   v,m,p,c=world(base,20)

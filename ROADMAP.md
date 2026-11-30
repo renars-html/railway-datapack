@@ -1,12 +1,21 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms cycle 13 graph-path station service, cache reuse and
-automatic reload/quit recovery all pass. Larger batches remain the default.
-This batch adds persistent task automation, a single-command regression adapter,
-shared-cache service copies and the first geometry-scoped conditional traffic
-stops, awaiting [cycle 14](TESTING.md). One bound runtime train remains the traffic
-scope. Dedicated-server recovery and fleet-scale profiling remain deferred.
+Status: the player confirms cycle 14's one-command regression passed. Automatic
+in-Minecraft scenarios are now the required acceptance method for **all backend
+and command work**. Extend the runner rather than handing off manual command
+checklists. Manual testing is reserved for survival UI and other final player
+interactions/client-visible behavior. Offline tests supplement the real game;
+they do not replace its command parsing and reload behavior.
+
+This batch adds shared conflict resource definitions, atomic whole-authority
+reservation, FIFO admission, explicit occupancy/tail clearance, junction setting
+locks and persistent suspended ownership. A focused scenario runs 17 reservation
+checks with one reload; the full regression runs 25 checks with two reloads, including the real train controls. Both
+use the existing train/fixture and structured task lifecycle. This batch awaits
+[cycle 15](TESTING.md). Moving trains still use the single-controller
+prototype: the new reservation service is not yet connected to motion/switch
+actuation. Dedicated-server recovery and fleet-scale profiling remain deferred.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -278,12 +287,16 @@ benchmark notes, and other development files outside runtime resource directorie
 and in ignored formats. Only actual runtime resources use `.mcfunction`, registry
 `.json`, or `pack.mcmeta`; do not create placeholder runtime resources for planning.
 
-Next: verify the one-command 20-cart regression scenario, then extend traffic
-from the current eight geometry-scoped sections to physical conflict groups
-shared between routes, atomic stopping-envelope movement authority and tail-clear
-switch locks. Add independent runtime origins/controllers and simultaneous train
-fixtures before claiming shared-track support. Keep route and chunk ownership/
-reference counting explicit before general network publication.
+Next: verify the expanded automatic 20-cart scenario, then connect the new shared
+conflict authority service to compiled physical path intervals and per-train
+stopping envelopes. Implement authority extension/handover while retaining the
+occupied rear and exit; the current service admits new plans only from idle.
+Add independent controller/origin binding and simultaneous
+train fixtures; perform physical junction actuation under the authority's lock.
+Prove clearance/holding lengths for each consist/profile and reconcile every
+occupied footprint before admission. Only then claim shared-track movement.
+Keep route/chunk ownership and reference counting explicit before general network
+publication. All of these backend gates must ship automated in-game scenarios.
 
 Automation now moves ahead of further manual test expansion. Persistent tasks
 have stable IDs, state/phase/progress, bounded phase timeouts, structured results,
@@ -291,8 +304,9 @@ cancellation, interruption by operator edits and reload-safe journals. The shipp
 Creative regression adapter drives existing function controls, clones a service
 while sharing its cache, verifies station order/centers, triggers one real reload
 during dwell, tests conditional traffic/control holds, and compares membership,
-cargo and server positions. It restores the original service/profile and leaves
-the train held. Temporary task snapshots are removed on completion; reports and
+cargo and server positions. It also checks an isolated shared-conflict reservation service with opposing
+logical clients, FIFO tickets, tail-clear locks, suspension, reload, replay and
+backpressure. It restores the original service/profile and leaves the train held. Temporary task snapshots are removed on completion; reports and
 the small copied service remain available for inspection. No terrain/carts are
 rebuilt for a regression run. A suspended controller retains its journal and
 uncertain ownership rather than spawning replacements.
@@ -305,6 +319,24 @@ stored function dispatch, player ownership bypass or Creative diagnostics will
 be exposed as a survival interaction. The current action lease prevents a test
 from fighting operator input. Ownership, quotas and player-facing permissions
 must precede survival access.
+
+The new [authority service](AUTHORITY.md) separates physical conflict resource IDs
+from direction-specific plan IDs. Plans reserve all required resources and a track
+exit together, or acquire nothing. Strict FIFO tickets provide deterministic
+admission; a blocked head prevents overtaking. Entry marks occupancy, tail
+clearance releases only that resource, and the remaining exit/junction resources
+stay reserved. Unknown/retired clients and missing entities cannot silently free
+ownership. A replayable `granting` journal precedes resource writes. Definitions
+are sealed; mutable queue/client/occupancy records persist over reload.
+
+This service is command-driven and physical resource aliasing is declared by the
+operator/compiler boundary. Physical interval compilation, sufficient stopping
+room, switch actuation and movement integration remain incomplete. Plans that
+alias the same track incorrectly can still defeat exclusion, and conservative
+FIFO/whole-plan admission does not establish general deadlock freedom. Runtime
+limits are explicit: 64 resources/32 plans/128 clients per network, 16 requirements
+per plan, queue 32 and 16 scheduled networks. Processing visits one network and at
+most one queued head per tick; fleet capacity is still unmeasured.
 
 Current traffic tables are compiled once when a service is created (or lazily
 when enabling an older compiled path), shared by trains referencing that geometry,

@@ -25,3 +25,4 @@ scoreboard players set #eight rw.sys 8
 execute unless data storage railway:state tasks_schema run function railway:internal/tasks/init
 scoreboard players set #task_action rw.sys 0
 scoreboard players set #api_silent rw.sys 0
+execute unless data storage railway:state authority_schema run function railway:internal/authority/init
