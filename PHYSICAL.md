@@ -1,11 +1,11 @@
 # Physical authority adapter
 
-The adapter connects the shared authority service to one real moving consist and
-its compatible ordered station service.
-It is an operator/backend prototype, not a survival interface. Only **one active
-movement controller** is admitted. One compiled simple loop, one origin and eight
-coarse physical intervals form a domain; resource sharing between different paths
-and actual switch actuation are not implemented.
+The operator/backend adapter connects real consists and compatible station
+service to shared authority. Version-2 layouts allow **at most two active
+controllers**, all on the same simple compiled loop, network and world origin.
+Version-1 layouts retain the single-controller restriction. Cross-route/direction
+resource mapping, independent physical networks and switch actuation are future
+work. This remains an operator prototype, not a survival interface.
 
 ## Creation-time compilation
 
@@ -35,7 +35,7 @@ not claim a partially overlapping footprint; it requires the complete grant.
 `count` is 1–64; `speed` .05–20 blocks/s; `decel` 2–5 blocks/s² rounded to .5.
 Body length plus margins must fit the loop. Conservative windows can reserve the
 entire loop at high speeds/long consists; this limits throughput and must be
-measured/refined with simultaneous controllers. Persisted version-1 layouts
+refined before raising the two-controller limit or claiming wider capacity. Persisted version-1 layouts
 remain readable and retain their conservative plans; definitions are never
 rewritten during reload. There is no per-tick pathfinding.
 
@@ -87,17 +87,58 @@ Returning to normal operation requires a successful footprint ownership check;
 normal start attempts rejoining unless explicitly suspended. Override is recovery
 control, not a way to establish shared-track safety.
 
+## Second-controller deployment
+
+```mcfunction
+/function railway:api/train/deploy {train:T,network:N,section:4}
+```
+
+This Creative Overworld API uses an existing healthy unassigned train, or the
+validated parked regression peer. It requires exactly one current controller on
+the same recorded domain, a ready version-2 layout and at most four sections in
+each full admission window. `section` is 0–7; the head is placed at that interval's
+midpoint. Choosing the opposite section is useful for disjoint initial windows.
+The complete admission request must succeed before **any entity relocation**.
+A busy/denied request cancels its queued admission and leaves the candidate in place.
+It does not resolve overlapping layouts or invent missing carts.
+
+UUIDs, canonical arguments, counts/caps, controller identity, geometry/profile,
+shared origin and absence of candidate passengers are checked first. Cargo and
+member order are preserved. Deployment uses the layout's origin/path and chooses
+up to default 7.5 b/s with compatible braking; it starts held. Placement is journaled
+before relocation. A failure after granting retains the authority for manual repair;
+it does not roll back uncertain occupancy or spawn replacements. Normal start can
+then operate each deployed controller independently. Every tick refuses mismatched
+active domains/geometries/origins or excess controller count.
+
+The current branch loop accommodates the standard two 20-cart gate at 7.5 b/s;
+coarse conservative windows reject paired 64-cart or high-speed profiles that need
+more than half the loop for admission. Single-train 64-cart support is unchanged.
+This capacity check is not general deadlock/holding-area proof.
+
 ## Acceptance and remaining backend work
 
-[TESTING.md](TESTING.md) describes the one-command 18-check real movement/service
-scenario, including reload and cleanup. Uncertain test cleanup retains the domain;
-`api/task/cleanup {task:I}` retries after original identity/pose are repaired.
+[TESTING.md](TESTING.md) describes the new one-command 12-check two-train scenario.
+The original physical/service command retains 18 checks/two reloads. A fleet test
+creates exactly one empty 20-normal-cart peer on its first run and reuses its UUIDs
+later. After proving both consists' identity/pose and an empty, unoccupied peer,
+cleanup parks that peer in a grid **20 blocks above the shared origin**, outside
+the track, then restores the original service held. The parked peer has no movement
+controller ticking; its loaded vanilla entities remain a diagnostic fixture.
+No terrain is changed, no original carts are rebuilt, and inventory contents are
+never restored from snapshots. Do not alter the peer while a test runs.
 
-Next: tighter windows and holding-area proof, multiple independent controllers,
-shared physical IDs across route/direction variants, switch actuation under locks,
-network loading reference counts and server recovery.
-Survival/manual track discovery follows backend validation. Fleet profiling remains
-deferred; this batch makes no high-double-digit capacity claim.
+If members, origin/pose or peer riders are uncertain, the network/leases remain
+held; `api/task/cleanup {task:I}` retries after repairing the original UUID members
+and dismounting riders. The report includes the peer train and network IDs.
+Missing pooled members are never replaced automatically. The task lease protects
+both the primary and peer from concurrent public control edits.
+
+Next: shared physical IDs across overlapping paths/directions, holding/exit proof,
+switch actuation under locks, granular capacity profiles, independent networks,
+loading reference counts and server recovery. Survival/manual track discovery
+follows backend validation. Fleet profiling remains deferred; no high-double-digit
+capacity claim is made.
 
 ## Immutable service variants
 

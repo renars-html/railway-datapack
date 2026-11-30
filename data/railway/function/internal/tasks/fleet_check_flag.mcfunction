@@ -1,0 +1,2 @@
+$execute if data storage railway:physical_work occupied.r$(resource) unless data storage railway:authority networks.n$(network).resources.r$(resource){owner:$(id),occupied:1} run scoreboard players set #ft_occupancy rw.sys 0
+$execute unless data storage railway:physical_work occupied.r$(resource) if data storage railway:authority networks.n$(network).resources.r$(resource){owner:$(id),occupied:1} run scoreboard players set #ft_occupancy rw.sys 0

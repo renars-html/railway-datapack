@@ -1,9 +1,10 @@
 # Shared conflict authority backend
 
 This module is a command-level reservation service. The opt-in
-[physical adapter](PHYSICAL.md) now connects it to one real moving train on a
-simple compiled loop. It computes stopping windows and whole-tail callbacks;
-physical switch actuation and multiple moving controllers remain future work.
+[physical adapter](PHYSICAL.md) now connects it to up to two same-direction real trains on one compiled loop,
+network and origin. It computes stopping windows and whole-tail callbacks.
+Independent domains, opposing/cross-route conflict mapping, more controllers and
+physical switch actuation remain future work.
 The old geometry-scoped section-stop adapter remains available for unbound trains.
 
 A network defines one physical conflict domain. Every plan using the same piece
@@ -127,35 +128,35 @@ remains deferred.
 
 ## Automated acceptance
 
-Cycle 17's logical gate and cycle 18's real single-train physical gate passed in Minecraft. Suite 19 keeps
-`api/test/authority {train:T}` at 26 checks/two reloads and adds
-`api/test/physical {train:T}` at 18 checks/two reloads. The combined
-`api/test/start` has 52 checks/five reloads. Reports include `reloads_verified`,
-counted only after an observed epoch change. See [TESTING.md](TESTING.md).
+Cycles 17–19 passed in Minecraft, covering logical handover and real single-train
+movement/service. Suite 20 adds `api/test/fleet {train:T}`: 12 checks/one verified
+reload with two real controllers. It uses the existing train plus a reusable empty
+20-cart normal-cart peer, proving following hold/restart, occupied tail retention,
+resource transfer and a full shared circuit. See [TESTING.md](TESTING.md).
 
-Logical cases use isolated clients without real registrations. The physical
-scenario binds the existing real train to a task-owned network and uses a logical
-obstacle to withhold one section. It checks exact boundary braking, retained
-ownership across reload, automatic resume, rolling handover and whole-tail
-release. The expanded gate also proves a cleared rear can be claimed by a
-logical peer, then tests compatible ordered station service, dwell reload and
-independent departure holds. No carts/terrain are created. Healthy cleanup deletes only the matching
-test network and restores the held original service/profile. If physical identity,
-membership or pose is uncertain, cleanup retains that domain and its leases;
-`api/task/cleanup` retries after repair. Runtime/other tasks' networks are protected.
-Public writes to test networks are refused outside a task action.
+Previous scopes remain unchanged in size: `api/test/authority` 26/two reloads,
+`api/test/physical` 18/two, `api/test/start` 52/five. `reloads_verified` requires
+observed epoch changes. The combined historical scope does not run the new fleet
+adapter; it retains single-train 1–64-cart coverage independently of paired-loop
+capacity.
 
-These assertions do not demonstrate simultaneous physical trains. Shared spatial
-conflict mapping and physical switch actuation remain required. The command-level
-service alone cannot establish that independently declared IDs describe the same
-track or adequate multi-train holding regions.
+Logical cases use isolated clients. Physical tests use task-owned temporary
+networks and the actual train. Only the fleet adapter creates a peer, once; healthy
+cleanup parks it rather than rebuilding/deleting it. Every later run reuses its
+UUIDs. Cargo in the original train is compared and never reconstructed. Missing
+members, changed origin/pose or unexpected peer riders retain the domain and its
+leases; `api/task/cleanup` retries after repair. Public writes to test networks
+remain refused outside a task action. Runtime and other tasks' networks are protected.
 
-`python tools/testing/test_handover.py` interrupts the actual extension after each
-of its 12 persistent write/removal checkpoints and verifies replay, 2,000
-interleavings and legacy migration. `test_physical.py` checks 36 admission/rolling envelope
-combinations plus 1/20/64-cart motion, cancellation and uncertain-identity cleanup.
-`test_profiles.py` checks immutable service variants, rejection of incompatible
-bound profiles, and an authority stop before a farther station followed by exact
-station arrival.
-These are deterministic interpreter tests, not Minecraft parser or filesystem
-crash-consistency guarantees.
+The two-train gate covers a simple declared same-direction circuit. It does not
+establish opposing/cross-route exclusion, physical switch safety, general holding
+area adequacy, deadlock freedom or fleet capacity. Independently declared physical
+IDs still need spatial conflict compilation before network publication.
+
+Offline `test_fleet.py` exercises two 20-cart controllers, repeated UUID reuse,
+cancellation at every stage, missing carts/origins/riders and explicit cleanup.
+A 1-cart primary plus 20-cart peer verifies independent counts; insufficient
+64-cart paired admission rejects before peer creation, preserving original service.
+Existing handover tests retain per-write replay and interleaving coverage. These
+are command-subset interpreter checks, not Minecraft parser, native physics or
+filesystem crash-consistency guarantees.

@@ -1,3 +1,4 @@
+$execute if data storage railway:tasks tasks.t$(task){fleet_phase:1b} run return run function railway:internal/tasks/fleet_cleanup with storage railway:task_work ctx
 $execute unless data storage railway:tasks tasks.t$(task).authority_network run return 1
 $data modify storage railway:physical_test cleanup set value {task:$(task),id:$(id)}
 $data modify storage railway:physical_test cleanup.network set from storage railway:tasks tasks.t$(task).authority_network

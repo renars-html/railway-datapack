@@ -1,34 +1,42 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms cycle 18's real single-train authority scenario
-passed with expected results. Logical handover (cycle 17), exact physical boundary
-braking, reload recovery, automatic resume and whole-tail release are now passed
-in-game gates. Automated in-Minecraft scenarios remain required for **all backend
-and command work**; manual checks are reserved for survival UI and final player
-interactions/client-visible behavior. Offline tests supplement actual parsing and
-reload behavior.
+Status: the player confirms cycle 19 passed with expected values. The passed
+single-train gates now include physical authority, forward-only rolling grants,
+compatible ordered station service, exact station centers, reload/dwell recovery
+and independent signal/manual departure holds. Logical handover passed cycle 17.
+Automated in-Minecraft scenarios remain required for **all backend and command
+work**; manual checks are reserved for survival UI and final player interactions.
+Offline tests supplement actual parsing, physics and reload behavior.
 
-Cycle 19 separates initial whole-consist admission from forward-only rolling
-grants. Cleared rear sections are no longer requested again just to fit a cached
-rear window; occupied rear ownership still survives every handover. Reconciliation
-releases omitted unentered locks before queueing the next extension. New layouts
-have 16 shared plans, while persisted version-1 layouts keep their old behavior.
-Bound trains now accept compatible immutable station service: exact train-center
-stops, ordered departures, dwell/reload recovery and independent signal/manual
-holds operate under the same authority speed cap. The new `api/route/reprofile`
-creates a bounded, immutable profile variant from saved station snapshots and
-reuses shared braking caches when possible.
+Cycle 20 adds a deliberately bounded **two-controller, same-direction, same-loop**
+adapter. Controller UUID/readiness checks are per train. All active controllers
+must share the same version-2 physical domain, geometry and origin, with at most
+two admitted. A new `api/train/deploy` reserves the complete admission window before
+relocating an existing unassigned consist to a selected section; denial leaves its
+entities in place. Placement is journaled and uncertain grants remain held.
+Version-1 layouts remain single-controller. Disjoint half-loop admission windows
+are required for the second controller; the current loop cannot admit two 64-cart
+envelopes. Existing single-train 64-cart support is retained.
 
-The [cycle 19 gate](TESTING.md) expands the same physical test command to 18 checks
-and two verified reloads. The combined scenario has 52 checks/five reloads;
-logical authority remains 26 checks/two reloads. This new gate is pending.
-Physical motion still admits only one active controller. Next: independent
-controllers and simultaneous-train fixtures, shared physical resource mapping for
-overlapping direction/path variants, holding-area proof and switch actuation under
-locks. Coarse windows can still reserve a whole loop; no fleet-capacity or
-shared-track safety claim follows from one train. Dedicated-server recovery and
-fleet profiling remain deferred. See [PHYSICAL.md](PHYSICAL.md).
+The new [cycle 20 gate](TESTING.md), `api/test/fleet`, has 12 checks and one verified
+reload. It uses the existing 20-cart train plus one reusable 20-cart normal-cart
+peer. It holds the leader, verifies exact following braking/occupancy, reloads both
+intents, starts the leader, observes automatic following and a real tail-to-follower
+resource transfer, and runs both through a full shared circuit. Healthy cleanup
+parks the empty peer and restores the original service held. The same UUIDs are
+reused on repeat runs; missing members/riders/uncertain origin retain leases for
+explicit repair. This in-game gate is pending. Previous scopes remain available:
+physical/service 18 checks/two reloads; combined 52/five; logical authority 26/two.
+
+Next: validate this physical two-train gate, then map shared physical resources
+across overlapping path/direction variants and prove holding/exit regions before
+opposing traffic or physical switch actuation. Refine section granularity and
+capacity profiles for higher speeds/long consists before raising controller limits.
+Independent networks/origins, loading reference counts, dedicated-server recovery
+and fleet profiling remain subsequent work. This does not establish general
+shared-network safety, deadlock freedom or high-double-digit capacity. See
+[PHYSICAL.md](PHYSICAL.md).
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -300,14 +308,12 @@ benchmark notes, and other development files outside runtime resource directorie
 and in ignored formats. Only actual runtime resources use `.mcfunction`, registry
 `.json`, or `pack.mcmeta`; do not create placeholder runtime resources for planning.
 
-Next: pass integrated station service and the revised rolling-window scenario,
-then introduce independent controllers and simultaneous same-direction fixtures.
-Add independent controller/origin binding and simultaneous-train fixtures, shared
-physical conflict IDs for overlapping paths, sufficient exit/holding regions and
-junction actuation under authority locks. Prove consist/profile clearance and
-reconcile occupied footprints before admission. Route/chunk ownership and
-reference counting must precede general network publication. All backend gates
-must ship automated in-game scenarios.
+Next: pass the automatic two-real-train gate. Then compile shared physical conflict
+IDs for overlapping paths/directions, prove sufficient exit/holding regions and
+actuate junctions under their locks. Expand granular section/capacity profiles
+before higher speeds, longer paired consists or more controllers. Route/chunk
+ownership and reference counting must precede independent network publication.
+Every backend gate must ship automated in-game scenarios.
 
 Automation now moves ahead of further manual test expansion. Persistent tasks
 have stable IDs, state/phase/progress, bounded phase timeouts, structured results,
@@ -318,8 +324,9 @@ during dwell, tests conditional traffic/control holds, and compares membership,
 cargo and server positions. It also checks an isolated shared-conflict reservation service with opposing
 logical clients, FIFO tickets, tail-clear locks, suspension, reload, replay and
 backpressure, followed by real single-train authority braking and tail clearance. It restores the original service/profile and leaves the train held. Temporary cargo/member snapshots are removed on completion; reports and
-the small copied service remain available for inspection. No terrain/carts are
-rebuilt for a regression run. A suspended controller retains its journal and
+the small copied service remain available for inspection. Existing terrain/carts are never rebuilt for a regression run. The opt-in fleet
+adapter creates one empty normal-cart peer on its first run, parks it after healthy
+cleanup and reuses its original UUIDs. It never respawns missing members. A suspended controller retains its journal and
 uncertain ownership rather than spawning replacements. Physical cleanup retains
 the temporary network if identity/pose cannot be proved; an explicit retry uses
 the original members after repair.
@@ -347,8 +354,8 @@ are sealed; mutable queue/client/occupancy records persist over reload.
 
 This service is command-driven and physical resource aliasing is declared by the
 operator/compiler boundary. The physical compiler and movement adapter
-cover one simple closed path and one active controller, now including compatible
-ordered station service and forward-only rolling grants. General shared physical
+cover one simple closed path and up to two active controllers on the same domain,
+including compatible station service and forward-only rolling grants. General shared physical
 conflict compilation, multi-train holding regions and switch actuation remain incomplete. Plans that
 alias the same track incorrectly can still defeat exclusion, and conservative
 FIFO/whole-plan admission does not establish general deadlock freedom. Runtime

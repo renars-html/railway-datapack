@@ -28,4 +28,4 @@ execute if score @s rw.brake < #pa_brake rw.sys run return 0
 $execute if data storage railway:authority networks.n$(network).origin run data modify storage railway:physical_work origin set from storage railway:authority networks.n$(network).origin
 $execute if data storage railway:authority networks.n$(network).origin store success score #pa_moved rw.sys run data modify storage railway:physical_work origin set from entity @s Pos
 $execute if data storage railway:authority networks.n$(network).origin unless score #pa_moved rw.sys matches 0 run return 0
-return 1
+return run function railway:internal/physical/group with storage railway:physical_work ctx

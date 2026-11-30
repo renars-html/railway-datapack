@@ -31,16 +31,15 @@ operator APIs; ownership enforcement and survival interactions are future work.
 The track geometry is generated/stored; physical rail edits do not reroute trains.
 The small/large/branch builders are destructive test fixtures (documented in prior
 tests). The branch fixture uses a 76×36×6 volume; old terrain cannot be restored.
-The current movement harness permits one active controller and sets fixture
-switches only while stopped/unoccupied. The shared reservation service now has an
-opt-in physical adapter: compile eight reusable authority windows for a simple
-closed path, bind a stopped train, then stop before unowned track, resume on a
-grant and release resources after the whole tail clears. Initial admission covers
-the whole consist; rolling grants cover the head/forward braking area and retain
-the already-owned occupied rear. Compatible ordered station service now works
-while bound. See
-[PHYSICAL.md](PHYSICAL.md). Multiple moving controllers, cross-route resource
-mapping and physical switch actuation remain subsequent work.
+The original fixture/section-stop adapter remains single-controller. Version-2
+physical authority now permits **two same-direction controllers on the same loop,
+network and origin**, subject to disjoint admission capacity. It brakes before
+unowned track, retains occupied rear resources through forward handovers and frees
+them after the final cart clears. Compatible ordered station service works while
+bound. `api/train/deploy` reserves a complete admission window before placing an
+existing unassigned consist on track. See [PHYSICAL.md](PHYSICAL.md). Different
+paths/directions/networks, physical switch actuation and broader fleet limits
+remain future work.
 
 ## Current controls
 
@@ -93,21 +92,22 @@ require the in-game gate. Diagnostic assertions add work only while a task runs.
 
 Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
 manual checks are reserved for survival UI and final player interactions.
-The current focused command is `api/test/physical {train:T}`: 18 checks and two
-verified automatic reloads while the real train moves. `api/test/authority` retains
-26 logical reservation checks and two reloads; `api/test/start` runs the combined
-52 checks and five reloads. Suite 19 reports `reloads_verified` alongside
-`expected_reloads`, incrementing only after the runner observes a changed load
-epoch. Follow [TESTING.md](TESTING.md) for the short acceptance gate.
+The current focused command is `api/test/fleet {train:T}`: 12 checks and one
+verified reload with two real trains. It creates one reusable empty 20-cart peer,
+then parks it after healthy cleanup; original cargo/membership are preserved.
+`api/test/physical` retains 18 movement/service checks and two reloads;
+`api/test/authority` retains 26 logical reservation checks/two reloads;
+`api/test/start` retains the combined 52 checks/five reloads. Suite 20 reports
+`reloads_verified` only after observed load epoch changes. Follow
+[TESTING.md](TESTING.md) for the short acceptance gate.
 
-See [AUTHORITY.md](AUTHORITY.md) for the reservation API. `extend` retains the
-current plan and occupied rear until the whole next grant is available; handovers
-have priority over new admissions. These checks do not demonstrate simultaneous
-physical trains or fleet capacity. Developers can also run
-`tools/testing/test_authority.py`, `test_handover.py`, `test_macro_guards.py`,
-`test_physical.py` and `test_profiles.py` with Python. These cover compiled
-envelopes, service profiles, motion/reload/cleanup with 1/20/64 carts, cancellation
-at every physical stage and retaining ownership when membership/origin is uncertain.
+See [AUTHORITY.md](AUTHORITY.md) for reservations. Handovers retain the occupied
+rear and have priority over new admissions. The new scenario tests two real
+controllers on one declared simple loop; opposing traffic, cross-route mapping,
+physical switches and fleet capacity remain unvalidated. Developers can run
+`tools/testing/test_fleet.py`, `test_deploy.py` plus the existing backend/authority/handover/macro/
+physical/profile suites. Offline checks cover repeated peer reuse, stage-by-stage
+cancellation and retaining ownership through missing carts or uncertain origins.
 
 `api/route/reprofile {route:R,speed:7.5,accel:2.5,decel:2.5,dwell:60}` creates a new
 immutable service variant, preserving the original station snapshots and geometry.

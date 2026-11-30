@@ -27,3 +27,4 @@ scoreboard players set #task_action rw.sys 0
 scoreboard players set #api_silent rw.sys 0
 execute unless data storage railway:state authority_schema run function railway:internal/authority/init
 execute unless data storage railway:state physical_schema run function railway:internal/physical/init
+execute unless data storage railway:state fleet_schema run function railway:internal/physical/fleet_init

@@ -48,7 +48,14 @@ class WorldVM(VM):
    return 1,True
   if line.startswith('tellraw '):self.messages.append(line);return 1,True
   if line.startswith('teleport @s ~'):
-   ts=line.split();self.current['Pos']=[self.origin[i]+float(t[1:]) for i,t in enumerate(ts[2:5])];return 1,True
+   ts=line.split();self.current['Pos']=[self.origin[i]+float(t[1:] or 0) for i,t in enumerate(ts[2:5])];return 1,True
+  if line.startswith('teleport @s ') and not line.split()[2].startswith('@'):
+   coords=line.split()[2:5];self.current['Pos']=[self.origin[i]+float(t[1:] or 0) if t.startswith('~') else float(t) for i,t in enumerate(coords)];return 1,True
+  if line.startswith('tag @s '):
+   _,_,op,tag=line.split();tags=self.current.setdefault('Tags',[])
+   if op=='add' and tag not in tags:tags.append(tag)
+   if op=='remove' and tag in tags:tags.remove(tag)
+   return 1,True
   if line.startswith('execute '):
    prefix,run=line[8:].split(' run ',1)
    return self.execute(prefix.split(),run)
@@ -72,6 +79,19 @@ class WorldVM(VM):
     try:
      for entity in chosen:
       self.switch(entity);result=self.execute(ts[i:],run)
+    finally:self.switch(old)
+    return self.store(stores,result)
+   elif op=='summon':
+    typ=ts[i];i+=1;self.spawn_serial=getattr(self,'spawn_serial',0)+1
+    while any(e.get('UUID')==[90000,self.spawn_serial,0,1] for e in self.entities):self.spawn_serial+=1
+    e={'id':typ,'UUID':[90000,self.spawn_serial,0,1],'Pos':self.origin.copy(),'Tags':[],'_scores':{}};self.entities.append(e);old=self.current
+    try:self.switch(e);result=self.execute(ts[i:],run)
+    finally:self.switch(old)
+    return self.store(stores,result)
+   elif op=='on':
+    assert ts[i]=='passengers';i+=1;old=self.current
+    try:
+     for e in old.get('Passengers',[]):self.switch(e);result=self.execute(ts[i:],run)
     finally:self.switch(old)
     return self.store(stores,result)
    elif op=='at':

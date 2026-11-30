@@ -1,84 +1,88 @@
-# Test cycle 19: rolling reservations and station service
+# Test cycle 20: two real trains on shared authority
 
-Cycle 18 passed. This batch removes unnecessary rear reservations from new rolling
-grants and connects bound trains to compatible ordered station service.
+Cycle 19 passed. This batch adds two independent controllers on the same simple
+loop and a reservation-before-placement API. The gate uses your existing train
+and creates one reusable empty normal-cart test peer automatically.
 
-Replace the pack, `/reload`, and run the **same command** in Creative with your
-existing **20-cart train and assigned branch service**:
+Replace the pack, `/reload`, and run in Creative with your existing **20-cart train
+and assigned branch service**, with no other active train or compiler:
 
 ```mcfunction
-/function railway:api/test/physical {train:TRAIN}
+/function railway:api/test/fleet {train:TRAIN}
 ```
 
-Keep the manual signal clear and configured speed at least 7.5. Leave the game
-unpaused and inventories/controls alone until completion. No rebuilding or station
-setup is needed. Allow **60–120 seconds**: the test now runs station service after
-its protected-boundary stop and tail-clear checks.
+Keep the manual signal clear and configured service speed at least 7.5. Leave the
+game unpaused and inventories/controls alone for about **60–90 seconds**. No train,
+route or station setup is required. The peer is placed under a complete grant;
+your train follows it, stops behind it, survives a reload, then restarts
+automatically when the leader moves. Both complete a shared lap before stopping.
 
-Expect **`state:"passed"`, `checks_passed:18`, `expected_checks:18`, `suite:19`,
-`reloads_verified:2`, `expected_reloads:2`**. One reload occurs at the authority
-hold and one during bound station dwell. Each count requires an observed epoch
-change. Original service/profile and traffic settings are restored; the train stays
-held. Report the completion message.
+Expect **`state:"passed"`, `checks_passed:12`, `expected_checks:12`, `suite:20`,
+`reloads_verified:1`, `expected_reloads:1`**. The report also names the peer and
+network. Original service/profile/traffic are restored and your train stays held.
+The empty test peer is parked in a grid 20 blocks above the shared origin and
+reused with the same UUIDs on future runs. Report the completion message.
 
 No manual backend or visual checks are requested. Progress/cancellation use
-`api/task/status {task:TASK}` and `api/task/cancel {task:TASK}`. Completion is compact;
-status includes individual checks. Optional `api/test/start` has 52 checks/five
-verified reloads; `api/test/authority` retains 26 checks/two verified reloads.
-Neither is required for this handoff.
+`api/task/status {task:TASK}` and `api/task/cancel {task:TASK}`. Editing either train
+through public controls preempts the same task lease. Previous scopes remain
+optional: physical/service 18 checks/two reloads, authority 26/two, combined 52/five.
+They do not include the new fleet gate. All report `suite:20`.
 
 ## Automatic coverage and cleanup
 
-The scenario retains the nine cycle-18 checks: compilation, initial whole-consist
-ownership, exact protected-boundary stopping, retained footprint ownership, reload
-persistence, automatic resume, whole-tail release, rolling handover, stationary/cargo
-checks. It now additionally:
+The 12 checks cover shared layout creation, original binding, peer placement under
+reservation, an exact following boundary stop, disjoint occupied footprints, held
+leader tail resources, both reload intents, automatic following restart, real
+whole-tail resource transfer, both trains completing a circuit, independent normal
+holds, and original UUID/server-pose/cargo preservation.
 
-- Grants the cleared rear to a logical peer while the real train remains ready.
-- Builds an immutable service variant and assigns it within authority limits.
-- Stops the train center exactly at a station while bound.
-- Reloads during dwell and verifies retained position, order and running intent.
-- Holds departure past dwell with a signal, then with a separate manual stop.
-- Resumes and arrives at the next station in order, with cargo/pose checks intact.
+Runtime assertions validate both UUID lists, current body ownership and occupied
+flags; sparse server-position/cargo assertions run only during the task. Healthy
+cleanup proves both consists before moving the empty peer off track, releases only
+its matching temporary network and restores original service held. It creates no
+replacement members and makes no terrain changes. Repeated runs reuse the existing
+peer rather than accumulating trains.
 
-The existing real train uses a task-owned temporary network and logical obstacle.
-No carts, registrations or terrain are created. Only one active controller is
-admitted; this does not test simultaneous moving trains, overlapping route
-resources, physical switches or fleet capacity.
-
-Healthy completion/cancellation holds the train, removes only its own temporary
-network and restores the original service/profile. If a cart is missing or
-controller origin/pose is uncertain, it retains the network and leases rather than
-freeing potentially occupied track. A report with `physical_cleanup_pending:1b` /
-`needs_manual:1b` requires repairing original members/origin/pose, then:
+Missing carts/controllers, changed origins/poses or unexpected peer riders retain
+ownership instead of freeing potentially occupied track. Repair the original UUID
+members/origin/pose, dismount any peer rider, then retry:
 
 ```mcfunction
 /function railway:api/task/cleanup {task:TASK}
 ```
 
-Do not rebuild carts as automatic recovery: original UUIDs and cargo must survive.
-The retry records `cleanup_completed` without changing a failed test into a pass.
-The small compiled service variant remains available like other regression copies.
-See [PHYSICAL.md](PHYSICAL.md) for operator APIs and restrictions.
+`physical_cleanup_pending:1b` / `needs_manual:1b` indicates this retained state.
+The retry records `cleanup_completed` without changing a failed test to a pass.
+Do not rebuild/destroy carts as automatic recovery. Missing pooled members also
+require repair, not replacement spawning. See [PHYSICAL.md](PHYSICAL.md).
+
+This gate tests two same-direction trains on one declared simple loop. It does not
+prove opposing/cross-route conflict mapping, switch actuation, independent domains,
+general deadlock freedom or fleet capacity. The current short fixture rejects two
+64-cart admission envelopes before peer creation; prior single-train 64-cart support
+is retained.
 
 ## Offline verification
 
 ```sh
+python tools/testing/test_fleet.py
+python tools/testing/test_deploy.py
+python tools/testing/test_fleet_guards.py
 python tools/testing/test_backend.py
-python tools/testing/test_authority.py
-python tools/testing/test_handover.py
-python tools/testing/test_macro_guards.py
 python tools/testing/test_physical.py
 python tools/testing/test_profiles.py
+python tools/testing/test_macro_guards.py
 ```
 
-The shipped-source interpreter covers 1/20/64 carts, focused/full scenarios,
-36 independently checked admission/rolling envelopes, all fifteen physical-stage
-cancellation checkpoints, missing members, moved origins and repair/cleanup. Service-variant tests cover
-saved station snapshots despite removed registrations, geometry cache keys, unsafe
-profile rejection and a blocked authority approach before a farther exact station.
-Logical authority tests retain queue/ownership/replay and interleaving coverage.
-The interpreter also rejects the indexed NBT syntax that caused cycle 16's stall
-before any function body runs. It does not validate Minecraft parsing, riders,
-rendering or filesystem crash consistency; the automated in-game gate is required.
-Python and Markdown files are ignored by Minecraft.
+The limited shipped-source interpreter covers two 20-cart controllers, repeated
+peer UUID reuse, cancellation at every fleet stage, missing members, changed origin,
+unexpected riders and explicit cleanup after repair. It also exercises 1+20 cart
+counts and insufficient 64-cart paired-loop capacity. Deployment tests additionally verify preserved chest inventories, refusal of a
+third controller, unchanged positions on denial and retained grants after a
+non-executing placement helper. Rejected preparation/parking/safety helpers must
+fail promptly or retain leases; they cannot free a peer still on track. Existing suites retain
+1/20/64-cart single-train coverage, immutable profiles, braking envelopes, parsing
+regressions and authority interleavings. These do not replace actual Minecraft
+parsing, native riders/physics/rendering or filesystem crash tests. Markdown and
+Python files are ignored by Minecraft.

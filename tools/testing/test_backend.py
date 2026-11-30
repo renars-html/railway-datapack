@@ -37,7 +37,7 @@ def world(base,count=20,suite="start"):
   if i==count-1:e['Items']=[{'Slot':0,'id':'minecraft:diamond','count':13}]
   carts.append(e)
  v.entities=[marker,player]+carts
- v.data['railway:state']={'trains':{'t1':{'controller':marker['UUID'],'carts':members,'state':'stopped','route':1,'service_route':1}}}
+ v.data['railway:state']={'next_train':1,'trains':{'t1':{'controller':marker['UUID'],'carts':members,'state':'stopped','route':1,'service_route':1}}}
  v.switch(marker);v.fn('internal/movement/ensure_motion');v.fn('internal/recovery/ensure');v.fn('internal/routes/assign_controller',{'id':1,'route':1})
  v.switch(player);assert v.fn('api/test/'+suite,{'train':1})[1],v.data.get('railway:api')
  return v,marker,player,carts
@@ -103,7 +103,7 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==19,report(v)
+  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==20,report(v)
   assert not v.data['railway:authority']['networks']
   assert v.reloads==5
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0
