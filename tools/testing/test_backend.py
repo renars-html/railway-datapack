@@ -9,7 +9,7 @@ def compiled_fixture():
  v=WorldVM()
  for k,val in {'#thousand':1000,'#two':2,'#eight':8,'#sixteen':16,'#base_profile':1,'#profile':1,'#negative':-1,'#fifty':50,'#fivehundred':500,'#epoch':1,'#tick':0}.items():v.score[k,'rw.sys']=val
  v.score['#offset','rw.dev']=13;v.score['#ten','rw.dev']=10
- for fn in ('graph','routes','geometry','tasks','traffic','authority'):v.fn('internal/'+fn+'/init')
+ for fn in ('graph','routes','geometry','tasks','traffic','authority','conflicts'):v.fn('internal/'+fn+'/init')
  v.fn('api/graph/create');graph=v.score['#g_id','rw.sys']
  v.data['railway:branch_fixture']={'graph':graph,'profile':1}
  v.fn('dev/internal/branch_graph');v.fn('dev/internal/branch_edge_data',{'graph':graph,'profile':1})
@@ -48,6 +48,9 @@ def tick(v,m):
  v.switch(m);v.origin=m['Pos'].copy();v.score['#tick','rw.sys']+=1
  v.fn('internal/movement/tick')
  if 'active_job' in v.data['railway:routes']:v.fn('internal/routes/worker')
+ if 'active_job' in v.data['railway:graph']:v.fn('internal/path/worker')
+ if 'active_job' in v.data['railway:geometry']:v.fn('internal/geometry/worker')
+ if 'active_job' in v.data.get('railway:conflicts',{}):v.fn('internal/conflicts/worker')
  if 'active' in v.data['railway:tasks']:v.fn('internal/tasks/tick')
 
 def run(v,m,limit=8000,until=None):
@@ -105,7 +108,7 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==21,report(v)
+  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==22,report(v)
   assert not v.data['railway:authority']['networks']
   assert v.reloads==5
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0

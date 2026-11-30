@@ -181,3 +181,12 @@ to bypass normal admission or repair arbitrary physical malfunctions. Fault hold
 uses the same corrected coordinate rules and reports an unchanged authority fault
 once until readiness returns. Deployment failures include substage/progress/origin
 diagnostics in task status.
+
+## Cross-path mapping boundary
+
+The cycle-21 recovery and two-real-train gate passed in Minecraft. Cycle 22 adds
+[physical conflict maps](CONFLICTS.md) across different path geometries, but the
+moving adapter's same-domain/same-geometry limit remains unchanged. Imported
+spatial-cell networks have no movement layout, and `compile_loop` refuses them.
+The new acceptance scenario holds the original train and validates map/reload/cache
+and logical exclusion; it does not move trains through differently set junctions.

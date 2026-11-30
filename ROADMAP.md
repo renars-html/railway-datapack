@@ -1,50 +1,51 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: cycles 17–19 passed. Cycle 20 failed during initial peer deployment after
-two checks, leaving both trains held and its test domain retained. The failure is
-reproduced offline with the reported task 8, trains 9/10 and network 7.
+Status: cycle 21 passed in Minecraft with expected results, including guarded
+recovery of the suite-20 placement fault and the two-real-20-cart shared-loop gate.
+Original UUIDs/cargo survived; the peer is reused. Cycles 17–19's logical authority,
+physical movement and compatible station-service gates remain passed.
 
-Root cause: Minecraft strips `.0` from standalone numeric macro arguments and
-centers integer absolute X/Z coordinates by half a block. Deployment therefore
-shifted the peer's controller origin; the fault-freeze routine used the same
-coordinate form and displaced both consists off track. Earlier interpreter tests
-modeled integer vectors as exact numbers, so missed the error. They also made the
-base and selected path lengths identical, hiding a second deployment bug: progress
-was normalized against the base loop before selecting the assigned geometry.
+Cycle 22 adds a bounded creation-time **physical conflict map** for two immutable
+geometries on the same registered graph/profile. It derives shared IDs from
+conservative swept cart envelopes in relative spatial cells, rather than assuming
+different edge/path IDs describe different track. Opposite directed edges that
+trace the same space alias to the same IDs. Source continuity/closure, integer
+kernels, limits and current profile are checked before ready publication. A worker
+processes at most 16 state-machine steps per tick; cursor/draft survive reload,
+only complete maps enter the canonical cache, and cancelled/failed drafts never
+become ready. Cache hits work with reversed path arguments.
 
-Cycle 21 copies stored origin coordinates without integer conversion and uses a
-literal decimal zero origin plus relative macro offsets for deployment, parking
-and fault freeze. Geometry is selected before motion normalization, with an
-explicit requested/actual progress check. Persistent authority faults log once
-until readiness returns, and failed deployment reports retain its substage,
-progress and origin for diagnosis. The interpreter now models native macro number
-formatting and integer-coordinate centering; its base outer loop differs from the
-selected detour. Placement/cleanup tests cover all eight sections at negative,
-integer and fractional origins.
+A guarded import copies the immutable physical definitions into an empty draft
+authority domain. The old uniform-eight-section motion compiler explicitly refuses
+these domains. This gate establishes identity and logical reservation exclusion;
+**mixed-route trains do not move under this map yet**. The moving adapter remains
+limited to the passed two-controller same-direction, same-geometry loop.
 
-`api/test/retry {task:8}` provides a guarded one-command recovery for the reported
-retained state. It validates existing UUIDs and the immutable journal/domain,
-checks both intended body footprints are already owned, then realigns the original
-members, performs validated cleanup and starts a fresh fleet scenario. Missing
-members, a changed fixture origin, missing journal or unowned destination refuse
-relocation/release. No replacement carts are spawned; the old report stays failed
-and records repair/cleanup separately. The [cycle 21 gate](TESTING.md) remains
-12 checks/one verified reload with two real 20-cart controllers. It is pending
-in-game confirmation; repeated and recovery runs reuse the same peer UUIDs.
+The [cycle 22 test](TESTING.md), `api/test/conflicts`, automatically compiles/reuses
+the alternate branch geometry, reloads during map compilation (or checks a ready
+cache on repeat), verifies shared and private regions, imports definitions and
+exercises logical exclusion/tail-clear callbacks. It has 12 checks/one verified
+reload, holds the existing train throughout and changes no carts, inventory or
+terrain. Offline checks also cover reversed direction, actual cart envelopes,
+source discontinuity, profile changes, bounds, cancellation and 1/20/64-cart held
+scenarios. This new in-game gate is pending. See [CONFLICTS.md](CONFLICTS.md).
+
+Next: consume the proved spatial IDs in compact edge-local conflict intervals,
+compile adequate consist/braking/exit holding windows, then connect different path
+variants and junction settings to physical motion. Actuate switches only under
+validated locks and after occupied tails clear. Opposing/mixed-route movement,
+independent networks/origins, granular capacity profiles, loading reference counts,
+server recovery and fleet profiling remain subsequent gates. No general deadlock
+freedom or high-double-digit capacity claim follows from these fixtures.
 
 Automated in-Minecraft scenarios remain required for **all backend/command work**.
 Manual checks are for survival UI and final player interactions. Offline checks
-supplement real parsing, physics and reload behavior. The previous physical/service
-scope remains 18 checks/two reloads, combined 52/five, logical authority 26/two.
-
-The physical adapter remains limited to two same-direction trains on one declared
-simple loop/domain/origin with sufficient disjoint admission windows. Next: pass
-this repair gate, then shared physical IDs across overlapping paths/directions,
-holding/exit proof and locked switch actuation. Granular capacity profiles,
-independent networks, loading reference counts, server recovery and fleet profiling
-remain subsequent work. Do not infer general network safety, deadlock freedom or
-high-double-digit capacity from this fixture.
+supplement actual parsing/physics/reload behavior. Previous scopes keep their sizes:
+fleet 12/one reload, physical/service 18/two, combined 52/five, authority 26/two.
+All now report suite 22. The suite-20 coordinate defect remains covered by the exact
+reported-ID repair regression; numeric macros and different base/selected path
+lengths stay mandatory movement test cases.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -316,9 +317,9 @@ benchmark notes, and other development files outside runtime resource directorie
 and in ignored formats. Only actual runtime resources use `.mcfunction`, registry
 `.json`, or `pack.mcmeta`; do not create placeholder runtime resources for planning.
 
-Next: pass the automatic two-real-train gate. Then compile shared physical conflict
-IDs for overlapping paths/directions, prove sufficient exit/holding regions and
-actuate junctions under their locks. Expand granular section/capacity profiles
+Next: pass the automatic spatial conflict-map gate, then compile edge-local
+movement intervals and sufficient exit/holding regions before mixed-route motion
+and junction actuation under locks. Expand granular section/capacity profiles
 before higher speeds, longer paired consists or more controllers. Route/chunk
 ownership and reference counting must precede independent network publication.
 Every backend gate must ship automated in-game scenarios.

@@ -168,3 +168,18 @@ proving that both intended body footprints are already owned by the original
 trains. It never acquires someone else's authority, releases uncertain track or
 spawns replacement members. `test_positions.py` reproduces the reported suite-20
 failure and requires an unchanged-UUID/cargo recovery followed by a full fleet pass.
+
+## Spatial conflict definitions (cycle 22)
+
+The new [conflict-map compiler](CONFLICTS.md) assigns shared physical IDs across
+two ready geometries using conservative swept cells. `import_conflicts` copies
+these resources into an empty draft network; normal plans/callbacks can then use
+the same IDs for both routes. Import does not enable movement. The old eight-section
+layout compiler explicitly refuses imported spatial-cell domains. Compact movement
+intervals, holding windows and junction-setting locks must be proved before real
+trains on different paths consume this mapping.
+
+Cycle 21's recovery/two-real-train gate passed. Cycle 22's focused
+`api/test/conflicts` gate has 12 checks/one reload, with the original train held and
+logical clients exercising the two geometries' shared/private cells. This is a
+creation-time identity/reservation test, distinct from mixed-route physical motion.

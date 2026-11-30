@@ -23,7 +23,8 @@ one-command regression runner.
 Function namespaces: `api/train/` for train operations, `api/route/` for service
 routes, `api/graph/` and `api/path/` for topology/geometry, `api/network/` for fixture
 loading, `api/task/` for task status/cancellation, `api/test/` for Creative regression,
-`api/traffic/` for prototype section controls, `api/authority/` for shared
+`api/traffic/` for prototype section controls, `api/conflict/` for shared spatial
+maps, `api/authority/` for shared
 resource reservations, `dev/` for fixtures, and `internal/`
 for implementation. These remain
 operator APIs; ownership enforcement and survival interactions are future work.
@@ -92,12 +93,12 @@ require the in-game gate. Diagnostic assertions add work only while a task runs.
 
 Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
 manual checks are reserved for survival UI and final player interactions.
-The current focused command is `api/test/fleet {train:T}`: 12 checks and one
+The passed fleet command is `api/test/fleet {train:T}`: 12 checks and one
 verified reload with two real trains. It creates one reusable empty 20-cart peer,
 then parks it after healthy cleanup; original cargo/membership are preserved.
 `api/test/physical` retains 18 movement/service checks and two reloads;
 `api/test/authority` retains 26 logical reservation checks/two reloads;
-`api/test/start` retains the combined 52 checks/five reloads. Suite 21 reports
+`api/test/start` retains the combined 52 checks/five reloads. Suite 22 reports
 `reloads_verified` only after observed load epoch changes. Follow
 [TESTING.md](TESTING.md) for the short acceptance gate.
 
@@ -125,3 +126,11 @@ normalization. For the reported retained run, update/reload and use
 realigns existing members and automatically reruns the fleet test. See
 [TESTING.md](TESTING.md). `test_positions.py` reproduces and repairs the actual IDs;
 no replacement carts or inventory snapshots are written during recovery.
+
+The current gate is `api/test/conflicts {train:T}`: 12 checks/one verified reload,
+with the train held. A bounded compiler creates reusable shared spatial conflict
+IDs across two path geometries, including different directed edges occupying the
+same space. Ready maps cache by canonical path pair and import into empty authority
+domains. No mixed-route movement or switch actuation is enabled yet. See
+[CONFLICTS.md](CONFLICTS.md) and [TESTING.md](TESTING.md). The cycle-21 recovery and
+two-real-train gate passed in Minecraft; `test_conflicts.py` covers the new backend.

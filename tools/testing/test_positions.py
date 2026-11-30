@@ -75,7 +75,7 @@ def main():
   tick_all(v)
   if 'active' not in v.data['railway:tasks']:break
  else:raise AssertionError(report(v,9))
- assert report(v,9)['state']=='passed' and report(v,9)['suite']==21 and report(v,9)['checks_passed']==12 and report(v,9)['reloads_verified']==1,report(v,9)
+ assert report(v,9)['state']=='passed' and report(v,9)['suite']==22 and report(v,9)['checks_passed']==12 and report(v,9)['reloads_verified']==1,report(v,9)
  assert [e['UUID'] for e in v.entities]==uids and v.data['railway:state']['next_train']==next_train
  assert c[-1]['Items'][0]['count']==13 and not v.data['railway:authority']['networks']
  print('PASS one-command task-8 repair and retry completes all 12 fleet checks plus reload using exactly the original trains 9/10, UUIDs and cargo.',flush=True)

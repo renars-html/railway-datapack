@@ -4,6 +4,8 @@ execute store result score #pl_ok rw.sys run function railway:internal/authority
 execute unless score #pl_ok rw.sys matches 1 run return 0
 $execute unless data storage railway:authority networks.n$(network){state:"draft"} run return 0
 $execute if data storage railway:authority networks.n$(network).layout run return 0
+$execute if data storage railway:authority networks.n$(network).conflicts run data modify storage railway:api result set value {ok:0b,error:"Spatial-cell authority requires its own movement-layout compiler; compile_loop supports uniform progress sections."}
+$execute if data storage railway:authority networks.n$(network).conflicts run return 0
 $execute store result score #pl_net_profile rw.sys run data get storage railway:authority networks.n$(network).profile
 execute unless score #pl_net_profile rw.sys = #base_profile rw.sys run return 0
 $execute unless data storage railway:geometry paths.p$(path){state:"ready"} run return 0

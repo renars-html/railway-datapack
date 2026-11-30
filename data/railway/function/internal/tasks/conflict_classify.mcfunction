@@ -1,0 +1,3 @@
+$execute if data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(first) if data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(second) run scoreboard players set #ct_shared rw.sys $(resource)
+$execute if data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(first) unless data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(second) run scoreboard players set #ct_first rw.sys $(resource)
+$execute unless data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(first) if data storage railway:conflicts maps.m$(map).resources.r$(resource).paths.p$(second) run scoreboard players set #ct_second rw.sys $(resource)

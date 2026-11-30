@@ -1,6 +1,7 @@
 # Idempotent terminal cleanup, with no cart creation or cargo writes.
 execute unless data storage railway:tasks active run return 0
 function railway:internal/movement/control_emergency_stop with storage railway:task_work ctx
+$execute if data storage railway:tasks tasks.t$(task){conflict_phase:1b} run function railway:internal/tasks/conflict_cleanup with storage railway:task_work ctx
 function railway:internal/tasks/clear_external with storage railway:task_work ctx
 execute store result score #valid rw.sys run function railway:internal/movement/validate with storage railway:task_work ctx
 $execute if data storage railway:tasks tasks.t$(task){physical_phase:1b} run function railway:internal/tasks/physical_cleanup with storage railway:task_work ctx

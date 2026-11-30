@@ -9,5 +9,6 @@ execute if score #particle_clock rw.sys matches 20.. run scoreboard players set 
 execute if data storage railway:routes active_job run function railway:internal/routes/worker
 execute if data storage railway:graph active_job run function railway:internal/path/worker
 execute if data storage railway:geometry active_job run function railway:internal/geometry/worker
+execute if data storage railway:conflicts active_job run function railway:internal/conflicts/worker
 execute if data storage railway:tasks active run function railway:internal/tasks/tick
 execute if data storage railway:authority active[0] run function railway:internal/authority/tick
