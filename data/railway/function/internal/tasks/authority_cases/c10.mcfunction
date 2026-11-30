@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $data modify storage railway:authority_work dispatch set value {network:$(network)}
 function railway:internal/authority/process with storage railway:authority_work dispatch

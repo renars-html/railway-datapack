@@ -1,6 +1,10 @@
-# Test cycle 16: automatic authority handover
+# Test cycle 17: repair the 22-check stall
 
-Cycle 15 passed. Update the pack, `/reload`, and use the same focused command in
+Cycle 16 stopped before case 22 could execute: an indexed NBT compound filter
+prevented the macro function from starting. This patch replaces that syntax,
+reports rejected/empty cases immediately, and fixes the same pattern in the
+cart-slot validator with explicit success checks. No further information is
+needed for this fix. Update the pack, `/reload`, and use the same focused command in
 Creative with your existing **20-cart train and assigned branch service**:
 
 ```mcfunction
@@ -9,7 +13,7 @@ Creative with your existing **20-cart train and assigned branch service**:
 
 Keep the manual signal clear, speed at least 7.5, and leave inventories/controls
 alone until completion. No rebuilding or station setup is needed. Expect
-**`state:"passed"`, `checks_passed:26`, `expected_checks:26`, `suite:16`**.
+**`state:"passed"`, `checks_passed:26`, `expected_checks:26`, `suite:17`**.
 There are **two automatic reloads**, normally finishing in about 10–20 seconds
 plus any initial braking/reload delay. The original service/profile and traffic
 setting are restored; the train stays held. Report the completion message.
@@ -20,7 +24,7 @@ status includes individual checks and the failing authority case when relevant.
 The full `api/test/start {train:TRAIN}` integration suite remains available with
 34 checks and three reloads; it is not required for this handoff.
 
-## New automatic coverage
+## Automatic coverage
 
 The focused suite retains all prior reservation checks and adds:
 
@@ -53,6 +57,7 @@ resume/repair; complex reservation cycles are not automatically resolved.
 python tools/testing/test_backend.py
 python tools/testing/test_authority.py
 python tools/testing/test_handover.py
+python tools/testing/test_macro_guards.py
 ```
 
 The shipped-source interpreter covers 1/20/64 carts, focused/full scenarios,
@@ -61,3 +66,11 @@ interleavings. Handover replay is tested after every one of its 12 persistent
 write/removal checkpoints. These tests are not a Minecraft parser, physics engine
 or filesystem crash-consistency guarantee. The automated in-game scenario remains
 the acceptance gate. Python and Markdown files are ignored by Minecraft.
+
+The macro regression reproduces the original 22-check failure by rejecting the
+old case before its first command, then requires a failure report and safe cleanup
+within one tick. It also verifies wrong/missing member UUIDs, wrong/missing slots,
+missing entity UUIDs and a non-executing validation helper. These cases must never
+stamp a cart valid or park it. The unchanged healthy suite passes with 1/20/64
+carts. This limited syntax guard does not turn the interpreter into a Minecraft
+parser; actual in-game confirmation is still required.

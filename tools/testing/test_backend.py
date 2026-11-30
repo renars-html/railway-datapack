@@ -102,7 +102,7 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==34 and report(v)['checks_passed']==34 and report(v)['suite']==16,report(v)
+  assert len(report(v)['checks'])==34 and report(v)['checks_passed']==34 and report(v)['suite']==17,report(v)
   assert not v.data['railway:authority']['networks']
   assert v.reloads==3
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0

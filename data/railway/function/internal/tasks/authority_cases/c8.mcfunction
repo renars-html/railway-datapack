@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $data modify storage railway:authority_work ctx set value {network:$(network),train:1}
 function railway:internal/authority/resume with storage railway:authority_work ctx

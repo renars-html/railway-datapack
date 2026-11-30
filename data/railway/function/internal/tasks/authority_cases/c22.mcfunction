@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $data modify storage railway:authority_test input set value {network:$(network),train:1,plan:6}
 execute store result score #at_result rw.sys run function railway:api/authority/extend with storage railway:authority_test input
@@ -9,7 +10,10 @@ $data modify storage railway:authority_work dispatch set value {network:$(networ
 function railway:internal/authority/process with storage railway:authority_work dispatch
 $execute unless data storage railway:authority networks.n$(network).clients.c1{state:"suspended",plan:7} run scoreboard players set #at_valid rw.sys 0
 $execute unless data storage railway:authority networks.n$(network).clients.c1.pending{state:"queued",plan:6} run scoreboard players set #at_valid rw.sys 0
-$execute unless data storage railway:authority networks.n$(network).extensions[0]{train:1,plan:6} run scoreboard players set #at_valid rw.sys 0
+# Match a named compound after reading index zero; an indexed node cannot take this filter.
+data modify storage railway:authority_test extension_head set value {}
+$data modify storage railway:authority_test extension_head set from storage railway:authority networks.n$(network).extensions[0]
+execute unless data storage railway:authority_test extension_head{train:1,plan:6} run scoreboard players set #at_valid rw.sys 0
 $data modify storage railway:authority_test input set value {network:$(network),train:1,resource:4}
 execute store result score #at_result rw.sys run function railway:api/authority/tail_clear with storage railway:authority_test input
 execute unless score #at_result rw.sys matches 0 run scoreboard players set #at_valid rw.sys 0

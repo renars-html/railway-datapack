@@ -78,6 +78,10 @@ class VM:
     assert '$(' in line, f'{name}: macro command without a variable'
     line=re.sub(r'\$\((\w+)\)',lambda m:json.dumps(args[m[1]],separators=(',',':')) if isinstance(args[m[1]],(dict,list)) else str(args[m[1]]),line[1:])
     line=re.sub(r'(g|n|e|p|j)"(\d+)"',r'\1\2',line)
+   if re.search(r'\][{]',line):
+    if not hasattr(self,'parse_errors'):self.parse_errors=[]
+    self.parse_errors.append({'function':name,'line':line,'error':'Compound filter after indexed NBT node'})
+    return 0,False
    program.append(line)
   for line in program:
    try:self.cmd(line)

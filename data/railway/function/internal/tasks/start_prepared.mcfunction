@@ -1,6 +1,6 @@
 execute store result score #task_ready rw.sys run function railway:internal/tasks/preflight with storage railway:task_work ctx
 execute unless score #task_ready rw.sys matches 1 run return 0
-$data modify storage railway:tasks tasks.t$(task) set value {report:{task:$(task),train:$(id),type:"regression",scope:"full",suite:16,expected_checks:34,state:"running",stage:0,ticks:0,checks:[]},stage_ticks:0,cargo:{},external_block:-1,cancel_requested:0b,manual_preempt:0b}
+$data modify storage railway:tasks tasks.t$(task) set value {report:{task:$(task),train:$(id),type:"regression",scope:"full",suite:17,expected_checks:34,state:"running",stage:0,ticks:0,checks:[]},stage_ticks:0,cargo:{},external_block:-1,cancel_requested:0b,manual_preempt:0b}
 $data modify storage railway:tasks tasks.t$(task).original_route set value $(original)
 $execute store result storage railway:tasks tasks.t$(task).original_traffic int 1 run scoreboard players get @s rw.traffic
 $data modify storage railway:tasks tasks.t$(task).membership set from storage railway:state trains.t$(id).carts

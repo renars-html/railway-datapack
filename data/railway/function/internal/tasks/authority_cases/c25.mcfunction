@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $data modify storage railway:authority_test input set value {network:$(network),train:1}
 scoreboard players set #task_action rw.sys 0

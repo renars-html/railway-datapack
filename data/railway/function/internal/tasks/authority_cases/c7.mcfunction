@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 $execute store result score #at_epoch rw.sys run data get storage railway:tasks tasks.t$(task).authority_epoch
 execute if score #epoch rw.sys = #at_epoch rw.sys run return 1
 scoreboard players set #at_valid rw.sys 1

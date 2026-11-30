@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $execute store result score #hc_old rw.sys run data get storage railway:authority networks.n$(network).clients.c1.pending.ticket
 $data modify storage railway:authority_test input set value {network:$(network),train:1}

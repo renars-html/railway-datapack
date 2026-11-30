@@ -1,6 +1,7 @@
 scoreboard players set #bad rw.sys 0
 execute store result storage railway:scratch ctx.index int 1 run scoreboard players get @s rw.car
-function railway:internal/movement/validate_uuid with storage railway:scratch ctx
+execute store result score #uuid_ok rw.sys run function railway:internal/movement/validate_uuid with storage railway:scratch ctx
+execute unless score #uuid_ok rw.sys matches 1 run scoreboard players set #bad rw.sys 1
 execute unless score #bad rw.sys matches 0 run return 0
 scoreboard players operation #grid_x rw.sys = @s rw.car
 scoreboard players operation #grid_x rw.sys %= #eight rw.sys

@@ -8,13 +8,19 @@ checklists. Manual testing is reserved for survival UI and other final player
 interactions/client-visible behavior. Offline tests supplement the real game;
 they do not replace its command parsing and reload behavior.
 
-This batch adds authority handover while retaining the occupied rear, a separate
-owner-priority queue, cancellation and interrupted-commit recovery, repeated-plan
-refill, explicit unused-lock cleanup and suspended-ticket persistence. The
-focused scenario runs 26 checks with two reloads; the full regression runs 34
-checks with three reloads, awaiting [cycle 16](TESTING.md). Physical motion still
-uses one controller; authority-to-geometry integration and physical switch
-actuation come next. Dedicated-server recovery and fleet profiling remain deferred.
+Cycle 16 failed twice at 22 completed checks: the next macro case contained an
+invalid compound filter after an indexed NBT path. The function could not start,
+so no assertion or cursor update ran and the stage eventually timed out. Cycle
+17 replaces that syntax in both handover cases and the shared cart-slot helper,
+adds immediate rejected-case detection, and requires explicit success from cart
+identity validation. The interpreter now rejects this unsupported syntax before
+executing any function body. [Cycle 17](TESTING.md) reruns the unchanged 26-check
+focused scenario with two reloads (full regression: 34 checks, three reloads).
+The handover gate remains pending until the player confirms this fix.
+
+Physical motion still uses one controller. Physical interval/stopping-envelope
+integration, multiple controllers and switch actuation follow the repaired gate;
+dedicated-server recovery and fleet profiling remain deferred.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend

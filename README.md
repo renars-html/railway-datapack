@@ -102,3 +102,10 @@ unentered locks omitted from the current plan. Suspension/reload retains pending
 handover tickets. Physical movement integration remains the next milestone.
 Developers can also run `python tools/testing/test_handover.py` for per-write replay
 and handover interleaving invariants.
+
+Suite 17 repairs the handover test's 22-check stall by replacing unsupported
+indexed NBT filters. A case that cannot start now fails immediately with its case
+number. Cart membership/parking also requires explicit validation success, so a
+rejected helper cannot silently skip UUID/slot verification. Run
+`python tools/testing/test_macro_guards.py` for the targeted regression. The focused
+command/count remain unchanged: expect 26 checks, two reloads and `suite:17`.

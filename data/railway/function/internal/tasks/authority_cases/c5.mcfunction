@@ -1,3 +1,4 @@
+scoreboard players set #at_entered rw.sys 1
 scoreboard players set #at_valid rw.sys 1
 $data modify storage railway:authority_test input set value {network:$(network),train:1,resource:1}
 execute store result score #at_result rw.sys run function railway:api/authority/tail_clear with storage railway:authority_test input
