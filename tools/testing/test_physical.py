@@ -35,9 +35,17 @@ def compiler_checks(base):
       rear=head-(count-1)*13000-layout['margin'];front=head+stop+velocity+layout['margin']
       needed={r['resource'] for r in layout['intervals'] if any(r['start']+shift*length<front and r['end']+shift*length>rear for shift in range(-2,3))}
       assert needed<=held,(count,speed,brake,head,needed,held)
+    # Forward grants cover head + braking, but never reserve the old rear merely for spacing.
+    for interval in layout['intervals']:
+     held={r['resource'] for r in net['plans']['p'+str(interval['rolling_plan'])]['requirements']}
+     for head in (interval['start'],interval['end']-1):
+      front=head+stop+velocity+layout['margin']
+      needed={r['resource'] for r in layout['intervals'] if any(r['start']+shift*length<front and r['end']+shift*length>head for shift in (0,1,2))}
+      assert needed<=held,(count,speed,brake,head,needed,held)
+     assert len(held)==min(8,layout['forward_blocks']+1)
     snap=copy.deepcopy(net);assert not v.fn('api/authority/compile_loop',compile_args(n))[1];assert net==snap
  print('PASS 36 compiled envelopes: every boundary/midpoint covers the full consist plus independently summed braking distance.',flush=True)
- for extra in ({'count':0},{'count':65},{'speed':20.1},{'decel':1.5},{'first_plan':26},{'resources':[1]*8},{'resources':list(range(1,8))},{'resources':[1,2,3,4,5,6,7,9]},{'resources':[1.5,2,3,4,5,6,7,8]},{'resources':[{'x':1},2,3,4,5,6,7,8]}):
+ for extra in ({'count':0},{'count':65},{'speed':20.1},{'decel':1.5},{'first_plan':18},{'resources':[1]*8},{'resources':list(range(1,8))},{'resources':[1,2,3,4,5,6,7,9]},{'resources':[1.5,2,3,4,5,6,7,8]},{'resources':[{'x':1},2,3,4,5,6,7,8]}):
   n=draft(v);snap=copy.deepcopy(v.data['railway:authority'].get('networks',{})['n'+str(n)])
   assert not v.fn('api/authority/compile_loop',compile_args(n,**extra))[1],extra
   assert v.data['railway:authority'].get('networks',{})['n'+str(n)]==snap
@@ -51,20 +59,20 @@ def main():
  base=compiled_fixture();compiler_checks(base)
  # Capture a single real-source scenario and reuse its checkpoints for lifecycle faults.
  v,m,p,c=world(base,20,suite='physical');saved={17:clone_world(v)}
- for elapsed in range(3000):
+ for elapsed in range(8000):
   tick(v,m);stage=report(v)['stage']
   if stage not in saved and 'active' in v.data['railway:tasks']:saved[stage]=clone_world(v)
   if 'active' not in v.data['railway:tasks']:break
  else:raise AssertionError(report(v))
- assert report(v)['state']=='passed' and report(v)['checks_passed']==9 and report(v)['reloads_verified']==1,report(v)
+ assert report(v)['state']=='passed' and report(v)['checks_passed']==18 and report(v)['reloads_verified']==2,report(v)
  assert v.score['@s','rw.auth']==0 and not v.data['railway:authority'].get('networks',{})
  print('PASS complete 20-cart motion, exact protected-boundary stop, reload wait, auto-resume, real handover/tail release and restored held service.',flush=True)
- for stage in (17,18,19,20,21,22,23):
+ for stage in range(17,32):
   w,wm,wp,wc=clone_world(saved[stage][0]);w.switch(wp);assert w.fn('api/task/cancel',{'task':1})[1]
   tick(w,wm)
   assert report(w)['state']=='cancelled' and wm['_scores']['rw.auth']==0
   assert not w.data['railway:authority'].get('networks',{})
- print('PASS cancellation cleanup at all seven physical task stages.',flush=True)
+ print('PASS cancellation cleanup at all fifteen physical task stages.',flush=True)
  # Unavailable membership retains the real physical footprint until actual UUIDs return.
  w,wm,wp,wc=clone_world(saved[18][0]);n=wm['_scores']['rw.auth'];held=copy.deepcopy(w.data['railway:authority'].get('networks',{})['n'+str(n)]['resources'])
  w.entities.remove(wc[0]);tick(w,wm)
@@ -96,8 +104,8 @@ def main():
  print('PASS suspend/readiness/resume and bound profile/geometry/service mutation guards.',flush=True)
  # Complete the same focused test with the short and maximum consists.
  for count in (1,64):
-  w,wm,wp,wc=world(base,count,suite='physical');steps=run(w,wm,limit=3000)
-  assert report(w)['state']=='passed' and report(w)['checks_passed']==9 and report(w)['reloads_verified']==1,report(w)
+  w,wm,wp,wc=world(base,count,suite='physical');steps=run(w,wm,limit=8000)
+  assert report(w)['state']=='passed' and report(w)['checks_passed']==18 and report(w)['reloads_verified']==2,report(w)
   assert wm['_scores']['rw.auth']==0 and not w.data['railway:authority'].get('networks',{})
   print('PASS complete physical scenario:',count,'carts,',steps+1,'ticks.',flush=True)
 

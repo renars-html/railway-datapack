@@ -1,4 +1,4 @@
-$data modify storage railway:physical_test peer set value {network:$(network),plan:9,requirements:[{resource:0,setting:-1}]}
+$data modify storage railway:physical_test peer set value {network:$(network),plan:17,requirements:[{resource:0,setting:-1}]}
 $data modify storage railway:physical_test peer.requirements[0].resource set from storage railway:authority networks.n$(network).layout.intervals[$(index)].resource
 execute store result score #pt_ok rw.sys run function railway:api/authority/add_plan with storage railway:physical_test peer
 execute unless score #pt_ok rw.sys matches 1 run return run function railway:internal/tasks/physical_fail with storage railway:task_work ctx

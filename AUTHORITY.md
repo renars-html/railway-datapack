@@ -127,17 +127,19 @@ remains deferred.
 
 ## Automated acceptance
 
-Cycle 17's focused logical gate passed in Minecraft. Suite 18 keeps
+Cycle 17's logical gate and cycle 18's real single-train physical gate passed in Minecraft. Suite 19 keeps
 `api/test/authority {train:T}` at 26 checks/two reloads and adds
-`api/test/physical {train:T}` at nine checks/one reload. The combined
-`api/test/start` has 43 checks/four reloads. Reports include `reloads_verified`,
+`api/test/physical {train:T}` at 18 checks/two reloads. The combined
+`api/test/start` has 52 checks/five reloads. Reports include `reloads_verified`,
 counted only after an observed epoch change. See [TESTING.md](TESTING.md).
 
 Logical cases use isolated clients without real registrations. The physical
 scenario binds the existing real train to a task-owned network and uses a logical
 obstacle to withhold one section. It checks exact boundary braking, retained
 ownership across reload, automatic resume, rolling handover and whole-tail
-release. No carts/terrain are created. Healthy cleanup deletes only the matching
+release. The expanded gate also proves a cleared rear can be claimed by a
+logical peer, then tests compatible ordered station service, dwell reload and
+independent departure holds. No carts/terrain are created. Healthy cleanup deletes only the matching
 test network and restores the held original service/profile. If physical identity,
 membership or pose is uncertain, cleanup retains that domain and its leases;
 `api/task/cleanup` retries after repair. Runtime/other tasks' networks are protected.
@@ -150,7 +152,10 @@ track or adequate multi-train holding regions.
 
 `python tools/testing/test_handover.py` interrupts the actual extension after each
 of its 12 persistent write/removal checkpoints and verifies replay, 2,000
-interleavings and legacy migration. `test_physical.py` checks 36 compiled envelope
+interleavings and legacy migration. `test_physical.py` checks 36 admission/rolling envelope
 combinations plus 1/20/64-cart motion, cancellation and uncertain-identity cleanup.
+`test_profiles.py` checks immutable service variants, rejection of incompatible
+bound profiles, and an authority stop before a farther station followed by exact
+station arrival.
 These are deterministic interpreter tests, not Minecraft parser or filesystem
 crash-consistency guarantees.

@@ -1,6 +1,6 @@
 $data modify storage railway:authority_work ctx set value {network:$(network),train:$(peer)}
 function railway:internal/authority/register_client with storage railway:authority_work ctx
-data modify storage railway:authority_work ctx.plan set value 9
+data modify storage railway:authority_work ctx.plan set value 17
 function railway:internal/authority/request with storage railway:authority_work ctx
 $data modify storage railway:authority_work dispatch set value {network:$(network)}
 function railway:internal/authority/process with storage railway:authority_work dispatch

@@ -7,6 +7,7 @@ execute store result score #pa_ready rw.sys run function railway:internal/physic
 execute unless score #pa_ready rw.sys matches 1 run return 0
 $execute unless data storage railway:authority networks.n$(network).origin run data modify storage railway:authority networks.n$(network).origin set from entity @s Pos
 function railway:internal/physical/select_plan
+function railway:internal/physical/read_admission with storage railway:physical_work ctx
 $data modify storage railway:authority_work ctx set value {network:$(network),train:$(id)}
 function railway:internal/authority/register_client with storage railway:authority_work ctx
 $execute unless data storage railway:authority networks.n$(network).clients.c$(id){state:"idle"} run return 0

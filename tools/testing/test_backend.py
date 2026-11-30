@@ -45,6 +45,7 @@ def world(base,count=20,suite="start"):
 def tick(v,m):
  v.switch(m);v.origin=m['Pos'].copy();v.score['#tick','rw.sys']+=1
  v.fn('internal/movement/tick')
+ if 'active_job' in v.data['railway:routes']:v.fn('internal/routes/worker')
  if 'active' in v.data['railway:tasks']:v.fn('internal/tasks/tick')
 
 def run(v,m,limit=8000,until=None):
@@ -102,15 +103,15 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==43 and report(v)['checks_passed']==43 and report(v)['suite']==18,report(v)
+  assert len(report(v)['checks'])==52 and report(v)['checks_passed']==52 and report(v)['suite']==19,report(v)
   assert not v.data['railway:authority']['networks']
-  assert v.reloads==4
+  assert v.reloads==5
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0
   assert v.score['@s','rw.route']==1 and v.score['@s','rw.traffic']==0
   assert c[-1]['Items'][0]['count']==13
   assert all(b['owner']==b['external']==b['external_owner']==0 for b in v.data['railway:traffic']['paths']['p1']['blocks'].values())
   assert 'cargo' not in v.data['railway:tasks']['tasks']['t1']
-  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, four reloads, 43 checks, restored held service and clean occupancy.',flush=True)
+  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, five reloads, 52 checks, restored held service and clean occupancy.',flush=True)
  # Stop/preemption and explicit cancellation have the same journaled cleanup path.
  for phase in (0,4,7,12):
   v,m,p,c=world(base,20)

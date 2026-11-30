@@ -51,7 +51,7 @@ def main():
  for count in (1,20,64):
   v,m,p,c=world(base,count,suite='authority');run(v,m,limit=200)
   assert report(v)['state']=='passed' and report(v)['checks_passed']==26,report(v)
-  assert report(v)['suite']==18 and v.reloads==2
- print('PASS fixed focused suite 18 with 1/20/64 carts, two reloads and all 26 checks.',flush=True)
+  assert report(v)['suite']==19 and v.reloads==2
+ print('PASS fixed focused suite 19 with 1/20/64 carts, two reloads and all 26 checks.',flush=True)
 
 if __name__=='__main__':main()

@@ -35,7 +35,10 @@ The current movement harness permits one active controller and sets fixture
 switches only while stopped/unoccupied. The shared reservation service now has an
 opt-in physical adapter: compile eight reusable authority windows for a simple
 closed path, bind a stopped train, then stop before unowned track, resume on a
-grant and release resources after the whole tail clears. See
+grant and release resources after the whole tail clears. Initial admission covers
+the whole consist; rolling grants cover the head/forward braking area and retain
+the already-owned occupied rear. Compatible ordered station service now works
+while bound. See
 [PHYSICAL.md](PHYSICAL.md). Multiple moving controllers, cross-route resource
 mapping and physical switch actuation remain subsequent work.
 
@@ -90,10 +93,10 @@ require the in-game gate. Diagnostic assertions add work only while a task runs.
 
 Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
 manual checks are reserved for survival UI and final player interactions.
-The current focused command is `api/test/physical {train:T}`: nine checks and one
-verified automatic reload while the real train moves. `api/test/authority` retains
+The current focused command is `api/test/physical {train:T}`: 18 checks and two
+verified automatic reloads while the real train moves. `api/test/authority` retains
 26 logical reservation checks and two reloads; `api/test/start` runs the combined
-43 checks and four reloads. Suite 18 reports `reloads_verified` alongside
+52 checks and five reloads. Suite 19 reports `reloads_verified` alongside
 `expected_reloads`, incrementing only after the runner observes a changed load
 epoch. Follow [TESTING.md](TESTING.md) for the short acceptance gate.
 
@@ -101,7 +104,14 @@ See [AUTHORITY.md](AUTHORITY.md) for the reservation API. `extend` retains the
 current plan and occupied rear until the whole next grant is available; handovers
 have priority over new admissions. These checks do not demonstrate simultaneous
 physical trains or fleet capacity. Developers can also run
-`tools/testing/test_authority.py`, `test_handover.py`, `test_macro_guards.py` and
-`test_physical.py` with Python. The last covers compiled envelopes, real-source
-motion/reload/cleanup with 1/20/64 carts, cancellation at every physical stage and
-retaining ownership when membership or origin is uncertain.
+`tools/testing/test_authority.py`, `test_handover.py`, `test_macro_guards.py`,
+`test_physical.py` and `test_profiles.py` with Python. These cover compiled
+envelopes, service profiles, motion/reload/cleanup with 1/20/64 carts, cancellation
+at every physical stage and retaining ownership when membership/origin is uncertain.
+
+`api/route/reprofile {route:R,speed:7.5,accel:2.5,decel:2.5,dwell:60}` creates a new
+immutable service variant, preserving the original station snapshots and geometry.
+It compiles/reuses shared profile caches in bounded jobs. It does not reread
+possibly moved/deleted station registrations or alter trains using the source.
+A bound train may assign the ready variant while stopped if speed/braking/geometry
+fit its compiled authority limits; clearing service retains its track ownership.

@@ -64,7 +64,7 @@ scoreboard players operation #pl_window rw.sys = #pl_rear rw.sys
 scoreboard players operation #pl_window rw.sys += #pl_forward rw.sys
 scoreboard players add #pl_window rw.sys 1
 execute if score #pl_window rw.sys matches 9.. run scoreboard players set #pl_window rw.sys 8
-$data modify storage railway:physical_work draft set value {layout:{version:1,margin:8000,path:$(path),count_cap:$(count),first_plan:$(first_plan),intervals:[]},plans:{}}
+$data modify storage railway:physical_work draft set value {layout:{version:2,margin:8000,path:$(path),count_cap:$(count),first_plan:$(first_plan),intervals:[]},plans:{}}
 execute store result storage railway:physical_work draft.layout.offset int 1 run scoreboard players get #offset rw.dev
 execute store result storage railway:physical_work draft.layout.profile int 1 run scoreboard players get #pl_profile rw.sys
 execute store result storage railway:physical_work draft.layout.length int 1 run scoreboard players get #pl_length rw.sys
@@ -83,6 +83,8 @@ scoreboard players set #pl_i rw.sys 0
 function railway:internal/physical/build_intervals
 scoreboard players set #pl_i rw.sys 0
 function railway:internal/physical/build_windows
+scoreboard players set #pl_i rw.sys 0
+function railway:internal/physical/build_rolling
 # All validation/compilation completes before any definitions are published.
 scoreboard players set #pl_i rw.sys 0
 function railway:internal/physical/publish

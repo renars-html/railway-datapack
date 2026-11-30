@@ -1,28 +1,34 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms cycle 17's focused 26-check reservation/handover
-scenario passed. The earlier 22-check stall is fixed. Automatic in-Minecraft
-scenarios remain required for **all backend and command work**; manual testing is
-reserved for survival UI and final player interactions/client-visible behavior.
-Offline tests supplement actual command parsing and reload behavior.
+Status: the player confirms cycle 18's real single-train authority scenario
+passed with expected results. Logical handover (cycle 17), exact physical boundary
+braking, reload recovery, automatic resume and whole-tail release are now passed
+in-game gates. Automated in-Minecraft scenarios remain required for **all backend
+and command work**; manual checks are reserved for survival UI and final player
+interactions/client-visible behavior. Offline tests supplement actual parsing and
+reload behavior.
 
-Cycle 18 connects physical motion to shared authority for one active controller.
-A creation-time compiler builds eight immutable path intervals and whole-consist
-braking windows. Bound trains brake before unowned track, retain run intent while
-waiting, resume on a grant and release resources after their whole tail clears.
-Origin, geometry, profile and membership checks retain uncertain ownership and
-freeze healthy loaded members at their last commanded positions. The automatic
-[physical scenario](TESTING.md) has nine checks and one reload; the combined suite
-has 43 checks and four reloads. Reports explicitly count verified epoch changes.
-This in-game gate is pending. See [PHYSICAL.md](PHYSICAL.md) for restrictions.
+Cycle 19 separates initial whole-consist admission from forward-only rolling
+grants. Cleared rear sections are no longer requested again just to fit a cached
+rear window; occupied rear ownership still survives every handover. Reconciliation
+releases omitted unentered locks before queueing the next extension. New layouts
+have 16 shared plans, while persisted version-1 layouts keep their old behavior.
+Bound trains now accept compatible immutable station service: exact train-center
+stops, ordered departures, dwell/reload recovery and independent signal/manual
+holds operate under the same authority speed cap. The new `api/route/reprofile`
+creates a bounded, immutable profile variant from saved station snapshots and
+reuses shared braking caches when possible.
 
-Physical motion still permits only one active controller. Coarse windows can
-reserve most/all of a loop. Refine rear-lock retention and holding areas before
-multiple controllers; then map shared physical resources across direction/path
-variants and actuate switches under their locks. Dedicated-server recovery and
-fleet profiling remain deferred. No fleet-capacity or shared-track safety claim
-follows from single-train tests.
+The [cycle 19 gate](TESTING.md) expands the same physical test command to 18 checks
+and two verified reloads. The combined scenario has 52 checks/five reloads;
+logical authority remains 26 checks/two reloads. This new gate is pending.
+Physical motion still admits only one active controller. Next: independent
+controllers and simultaneous-train fixtures, shared physical resource mapping for
+overlapping direction/path variants, holding-area proof and switch actuation under
+locks. Coarse windows can still reserve a whole loop; no fleet-capacity or
+shared-track safety claim follows from one train. Dedicated-server recovery and
+fleet profiling remain deferred. See [PHYSICAL.md](PHYSICAL.md).
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -294,8 +300,8 @@ benchmark notes, and other development files outside runtime resource directorie
 and in ignored formats. Only actual runtime resources use `.mcfunction`, registry
 `.json`, or `pack.mcmeta`; do not create placeholder runtime resources for planning.
 
-Next: pass the physical authority scenario, then refine conservative windows and
-release of unnecessary rear reservations before admitting simultaneous controllers.
+Next: pass integrated station service and the revised rolling-window scenario,
+then introduce independent controllers and simultaneous same-direction fixtures.
 Add independent controller/origin binding and simultaneous-train fixtures, shared
 physical conflict IDs for overlapping paths, sufficient exit/holding regions and
 junction actuation under authority locks. Prove consist/profile clearance and
@@ -340,8 +346,9 @@ held, and only explicit tail-clear or unused-resource callbacks release them. De
 are sealed; mutable queue/client/occupancy records persist over reload.
 
 This service is command-driven and physical resource aliasing is declared by the
-operator/compiler boundary. The first physical compiler and movement adapter
-cover one simple closed path and one active controller. General shared physical
+operator/compiler boundary. The physical compiler and movement adapter
+cover one simple closed path and one active controller, now including compatible
+ordered station service and forward-only rolling grants. General shared physical
 conflict compilation, multi-train holding regions and switch actuation remain incomplete. Plans that
 alias the same track incorrectly can still defeat exclusion, and conservative
 FIFO/whole-plan admission does not establish general deadlock freedom. Runtime

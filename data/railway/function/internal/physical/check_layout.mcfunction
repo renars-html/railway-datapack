@@ -1,7 +1,10 @@
 execute store result score #pa_identity rw.sys run function railway:internal/physical/controller_identity with storage railway:physical_work ctx
 execute unless score #pa_identity rw.sys matches 1 run return 0
 $execute unless data storage railway:authority networks.n$(network){state:"ready"} run return 0
-$execute unless data storage railway:authority networks.n$(network).layout{version:1,margin:8000} run return 0
+$execute unless data storage railway:authority networks.n$(network).layout{margin:8000} run return 0
+scoreboard players set #pa_layout_version rw.sys 0
+$execute store result score #pa_layout_version rw.sys run data get storage railway:authority networks.n$(network).layout.version
+execute unless score #pa_layout_version rw.sys matches 1..2 run return 0
 $execute store result score #pa_margin rw.sys run data get storage railway:authority networks.n$(network).layout.margin
 $execute store result score #pa_offset rw.sys run data get storage railway:authority networks.n$(network).layout.offset
 execute unless score #pa_offset rw.sys = #offset rw.dev run return 0
