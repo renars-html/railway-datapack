@@ -1,3 +1,4 @@
+$data modify storage railway:scratch ctx.id set value $(id)
 scoreboard players set #loaded rw.sys 0
 scoreboard players set #bad rw.sys 0
 $execute as @e[tag=railway.cart,scores={rw.train=$(id)}] run function railway:internal/movement/validate_cart

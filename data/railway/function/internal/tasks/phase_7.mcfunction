@@ -1,3 +1,4 @@
+scoreboard players set #phase_entered rw.sys 1
 $data modify storage railway:tasks tasks.t$(task).report.phase set value "occupied_section_stop"
 execute unless score @s rw.trwait matches 1 run return 1
 execute unless score @s rw.vel matches 0 run return run function railway:internal/tasks/traffic_fail with storage railway:task_work ctx

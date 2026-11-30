@@ -1,8 +1,10 @@
 # Shared conflict authority backend
 
-This module is a command-level reservation service. It does not yet drive moving
-trains or actuate physical switches. The existing moving-train section-stop
-prototype remains separate until the next integration milestone.
+This module is a command-level reservation service. The opt-in
+[physical adapter](PHYSICAL.md) now connects it to one real moving train on a
+simple compiled loop. It computes stopping windows and whole-tail callbacks;
+physical switch actuation and multiple moving controllers remain future work.
+The old geometry-scoped section-stop adapter remains available for unbound trains.
 
 A network defines one physical conflict domain. Every plan using the same piece
 of track, in either direction, must refer to the **same resource ID**. Crossings,
@@ -24,7 +26,8 @@ pathfinding. Runtime resources may contain:
 
 Every plan includes its complete safe authority and ends with a track holding/exit
 resource. This structural check does not establish physical exit length; the
-future geometry compiler must prove adequate stopping room for the train/profile.
+physical compiler must prove adequate stopping room for the train/profile. The
+current loop compiler does this only within its declared caps.
 Requests are serialized. Availability is checked for the entire list before any
 resource is claimed. Denied requests acquire nothing. Junction ownership is
 exclusive even when two requests ask for the same setting.
@@ -57,8 +60,8 @@ extension. Changing an already-owned junction setting is refused, even when
 unoccupied; first release an omitted, unentered lock explicitly.
 Suspension retains all ownership and occupancy. Missing selectors never release
 anything. Public resume checks actual loaded UUID membership and controller/cache
-readiness; later movement integration must also validate the physical stopping
-envelope. The low-level tail-clear callback is trusted operator/runtime input,
+readiness. The physical adapter additionally checks its bound geometry, origin,
+profile caps and occupied footprint before allowing movement. The low-level tail-clear callback is trusted operator/runtime input,
 not a player proof or a survival-facing interaction.
 
 A `granting` journal precedes initial resource writes; an extension uses
@@ -89,7 +92,8 @@ A stopped service does not automatically release track under its consist.
 ## Operator functions
 
 All functions use the `railway:api/authority/` prefix. IDs are integers. These are
-trusted backend operations, not survival permissions or automatic movement.
+trusted backend operations, not survival permissions. The physical runtime drives
+these callbacks for its own bound train; arbitrary operator callbacks remain trusted.
 
 | Function | Arguments / behavior |
 | --- | --- |
@@ -123,23 +127,30 @@ remains deferred.
 
 ## Automated acceptance
 
-`api/test/authority {train:T}` runs 26 focused checks with two automatic reloads,
-holding/restoring the existing train. The full `api/test/start` regression adds
-its movement checks (34 checks, three reloads). Both use logical opposing clients
-in a task-owned temporary network, without creating trains/carts or touching real
-registrations. The extended fixture covers old and new authority behavior,
-priority under a full admission queue, repeated-plan refill, locked settings,
-denial/cancellation, occupied overlaps, partial-commit guards and reload/resume.
+Cycle 17's focused logical gate passed in Minecraft. Suite 18 keeps
+`api/test/authority {train:T}` at 26 checks/two reloads and adds
+`api/test/physical {train:T}` at nine checks/one reload. The combined
+`api/test/start` has 43 checks/four reloads. Reports include `reloads_verified`,
+counted only after an observed epoch change. See [TESTING.md](TESTING.md).
 
-Cleanup deletes only the matching task-owned test network. Runtime networks and
-other tasks' test networks are protected. Public writes to a test network are
-refused outside a task action. These assertions do not demonstrate simultaneous
-physical train movement. The physical runtime must still compute safe intervals,
-length/profile-dependent stopping envelopes and complete tail-clear callbacks
-before using this reservation service for motion or switch actuation.
+Logical cases use isolated clients without real registrations. The physical
+scenario binds the existing real train to a task-owned network and uses a logical
+obstacle to withhold one section. It checks exact boundary braking, retained
+ownership across reload, automatic resume, rolling handover and whole-tail
+release. No carts/terrain are created. Healthy cleanup deletes only the matching
+test network and restores the held original service/profile. If physical identity,
+membership or pose is uncertain, cleanup retains that domain and its leases;
+`api/task/cleanup` retries after repair. Runtime/other tasks' networks are protected.
+Public writes to test networks are refused outside a task action.
 
-`python tools/testing/test_handover.py` also interrupts the actual extension
-function after each of its 12 persistent write/removal checkpoints, reloads that
-state and verifies the final grant/occupancy. It tests 2,000 interleaved operations
-and legacy migration. Those are deterministic interpreter tests, not proof of
-Minecraft's filesystem crash consistency.
+These assertions do not demonstrate simultaneous physical trains. Shared spatial
+conflict mapping and physical switch actuation remain required. The command-level
+service alone cannot establish that independently declared IDs describe the same
+track or adequate multi-train holding regions.
+
+`python tools/testing/test_handover.py` interrupts the actual extension after each
+of its 12 persistent write/removal checkpoints and verifies replay, 2,000
+interleavings and legacy migration. `test_physical.py` checks 36 compiled envelope
+combinations plus 1/20/64-cart motion, cancellation and uncertain-identity cleanup.
+These are deterministic interpreter tests, not Minecraft parser or filesystem
+crash-consistency guarantees.

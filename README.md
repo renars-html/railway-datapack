@@ -1,7 +1,7 @@
 # Railway datapack
 
 Minecraft Java **26.3**, data pack format **121.0**. Operator-driven backend in
-active development. See [ROADMAP.md](ROADMAP.md) and the current combined test in
+active development. See [ROADMAP.md](ROADMAP.md) and the current automatic test in
 [TESTING.md](TESTING.md). No Python, build step or dependencies are needed to run.
 
 ## Installation
@@ -31,10 +31,13 @@ operator APIs; ownership enforcement and survival interactions are future work.
 The track geometry is generated/stored; physical rail edits do not reroute trains.
 The small/large/branch builders are destructive test fixtures (documented in prior
 tests). The branch fixture uses a 76×36×6 volume; old terrain cannot be restored.
-The current test harness permits one bound train and sets switches only while
-stopped/unoccupied. Eight geometry-scoped sections now support conditional stops and tail-clear
-occupancy for the single controller. The shared conflict reservation service is now implemented separately; connecting
-it to simultaneous moving trains and physical switch actuation is next.
+The current movement harness permits one active controller and sets fixture
+switches only while stopped/unoccupied. The shared reservation service now has an
+opt-in physical adapter: compile eight reusable authority windows for a simple
+closed path, bind a stopped train, then stop before unowned track, resume on a
+grant and release resources after the whole tail clears. See
+[PHYSICAL.md](PHYSICAL.md). Multiple moving controllers, cross-route resource
+mapping and physical switch actuation remain subsequent work.
 
 ## Current controls
 
@@ -86,26 +89,19 @@ It executes actual function sources in a limited command interpreter, including
 require the in-game gate. Diagnostic assertions add work only while a task runs.
 
 Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
-manual checks are reserved for survival UI and final player interactions. Use `api/test/authority {train:T}` for a focused 26-check reservation/handover scenario
-with two reloads (normally seconds). `api/test/start {train:T}` retains the full
-34-check integration scenario with three reloads and real train movement. Both use
-a task-owned isolated logical-client network.
-See [AUTHORITY.md](AUTHORITY.md) for the reservation API and its integration limits.
-Run `python tools/testing/test_authority.py` for the additional deterministic API
-invariant suite. These checks do not yet demonstrate two moving trains sharing
-physical track.
+manual checks are reserved for survival UI and final player interactions.
+The current focused command is `api/test/physical {train:T}`: nine checks and one
+verified automatic reload while the real train moves. `api/test/authority` retains
+26 logical reservation checks and two reloads; `api/test/start` runs the combined
+43 checks and four reloads. Suite 18 reports `reloads_verified` alongside
+`expected_reloads`, incrementing only after the runner observes a changed load
+epoch. Follow [TESTING.md](TESTING.md) for the short acceptance gate.
 
-Authority `extend` retains the current plan and occupied rear until a complete
-next grant is available. A separate handover queue takes priority over new
-admission. `cancel_extension` keeps the old grant; `release_unused` clears only
-unentered locks omitted from the current plan. Suspension/reload retains pending
-handover tickets. Physical movement integration remains the next milestone.
-Developers can also run `python tools/testing/test_handover.py` for per-write replay
-and handover interleaving invariants.
-
-Suite 17 repairs the handover test's 22-check stall by replacing unsupported
-indexed NBT filters. A case that cannot start now fails immediately with its case
-number. Cart membership/parking also requires explicit validation success, so a
-rejected helper cannot silently skip UUID/slot verification. Run
-`python tools/testing/test_macro_guards.py` for the targeted regression. The focused
-command/count remain unchanged: expect 26 checks, two reloads and `suite:17`.
+See [AUTHORITY.md](AUTHORITY.md) for the reservation API. `extend` retains the
+current plan and occupied rear until the whole next grant is available; handovers
+have priority over new admissions. These checks do not demonstrate simultaneous
+physical trains or fleet capacity. Developers can also run
+`tools/testing/test_authority.py`, `test_handover.py`, `test_macro_guards.py` and
+`test_physical.py` with Python. The last covers compiled envelopes, real-source
+motion/reload/cleanup with 1/20/64 carts, cancellation at every physical stage and
+retaining ownership when membership or origin is uncertain.

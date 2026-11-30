@@ -1,3 +1,4 @@
+scoreboard players set #phase_entered rw.sys 1
 $data modify storage railway:tasks tasks.t$(task).report.phase set value "prepare_obstacle"
 execute unless score @s rw.vel matches 0 run return 1
 function railway:internal/routes/clear with storage railway:task_work ctx

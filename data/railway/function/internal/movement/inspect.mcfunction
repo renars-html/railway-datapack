@@ -26,4 +26,7 @@ tellraw @s [{"text":"[Railway] Recovery: "},{"type":"nbt","source":"storage","st
 $execute in minecraft:overworld as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)},limit=1] store result storage railway:api result.traffic_enabled int 1 run scoreboard players get @s rw.traffic
 $execute in minecraft:overworld as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)},limit=1] store result storage railway:api result.traffic_wait int 1 run scoreboard players get @s rw.trwait
 tellraw @s [{"text":"[Railway] Traffic enabled/wait: "},{"type":"nbt","source":"storage","storage":"railway:api","nbt":"result.traffic_enabled","interpret":false},{"text":"/"},{"type":"nbt","source":"storage","storage":"railway:api","nbt":"result.traffic_wait","interpret":false}]
+$execute in minecraft:overworld as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)},limit=1] store result storage railway:api result.authority_network int 1 run scoreboard players get @s rw.auth
+$execute in minecraft:overworld as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)},limit=1] store result storage railway:api result.authority_wait int 1 run scoreboard players get @s rw.authwait
+tellraw @s [{"text":"[Railway] Physical authority network/wait: "},{"type":"nbt","source":"storage","storage":"railway:api","nbt":"result.authority_network"},{"text":"/"},{"type":"nbt","source":"storage","storage":"railway:api","nbt":"result.authority_wait"}]
 return 1

@@ -1,3 +1,4 @@
+scoreboard players set #phase_entered rw.sys 1
 $data modify storage railway:tasks tasks.t$(task).report.phase set value "authority_backend"
 $data modify storage railway:authority_test ctx set value {task:$(task)}
 $data modify storage railway:authority_test ctx.network set from storage railway:tasks tasks.t$(task).authority_network

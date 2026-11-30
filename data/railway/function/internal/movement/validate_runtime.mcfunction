@@ -1,3 +1,4 @@
+$data modify storage railway:scratch ctx.id set value $(id)
 # Fixture-only spatial bound: all generated path positions are within 81 blocks of origin.
 scoreboard players set #loaded rw.sys 0
 scoreboard players set #bad rw.sys 0

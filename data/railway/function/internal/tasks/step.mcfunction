@@ -22,6 +22,9 @@ scoreboard players operation #test_mod rw.sys = #test_ticks rw.sys
 scoreboard players operation #test_mod rw.sys %= #sixteen rw.sys
 execute if score #test_mod rw.sys matches 0 run function railway:internal/tasks/check_consist with storage railway:task_work ctx
 $execute if data storage railway:tasks tasks.t$(task).report{state:"failed"} run return run function railway:internal/tasks/finish with storage railway:task_work ctx
+$execute if data storage railway:tasks tasks.t$(task){physical_phase:1b} run function railway:internal/tasks/physical_pump with storage railway:task_work ctx
+scoreboard players set #phase_entered rw.sys 0
 function railway:internal/tasks/phases with storage railway:task_work ctx
+execute unless score #phase_entered rw.sys matches 1 run function railway:internal/tasks/phase_not_entered with storage railway:task_work ctx
 
 $execute if data storage railway:tasks tasks.t$(task).report{state:"failed"} run function railway:internal/tasks/finish with storage railway:task_work ctx

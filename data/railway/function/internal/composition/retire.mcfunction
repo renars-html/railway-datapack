@@ -1,3 +1,4 @@
+$execute if entity @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id),rw.auth=1..}] run return 0
 $execute if data storage railway:state trains.t$(id){state:"retired"} run return 0
 $execute if entity @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id),rw.run=1}] run return 0
 $execute if entity @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id),rw.vel=1..}] run return 0

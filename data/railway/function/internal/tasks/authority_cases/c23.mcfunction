@@ -21,4 +21,5 @@ $execute unless data storage railway:authority networks.n$(network).resources.r6
 $execute if data storage railway:authority networks.n$(network).clients.c1.pending run scoreboard players set #at_valid rw.sys 0
 $execute if score #at_valid rw.sys matches 1 run data modify storage railway:tasks tasks.t$(task).report.checks append value "handover_resumes_after_reload_without_releasing_tail"
 execute unless score #at_valid rw.sys matches 1 run function railway:internal/tasks/authority_fail with storage railway:task_work ctx
+function railway:internal/tasks/reload_verified with storage railway:task_work ctx
 function railway:internal/tasks/authority_next with storage railway:authority_test ctx

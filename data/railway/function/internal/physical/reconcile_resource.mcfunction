@@ -1,0 +1,5 @@
+$execute unless data storage railway:authority networks.n$(network).resources.r$(resource){owner:$(train)} run return 0
+$data modify storage railway:authority_work ctx set value {network:$(network),train:$(train),resource:$(resource)}
+$execute if data storage railway:physical_work occupied.r$(resource) unless data storage railway:authority networks.n$(network).resources.r$(resource){occupied:1} run return run function railway:internal/authority/enter with storage railway:authority_work ctx
+$execute unless data storage railway:physical_work occupied.r$(resource) if data storage railway:authority networks.n$(network).resources.r$(resource){occupied:1} run return run function railway:internal/authority/tail_clear with storage railway:authority_work ctx
+$execute unless data storage railway:physical_work occupied.r$(resource) unless data storage railway:authority networks.n$(network).clients.c$(train).pending unless data storage railway:authority networks.n$(network).plans.p$(plan).resources.r$(resource) run function railway:internal/authority/release_unused with storage railway:authority_work ctx

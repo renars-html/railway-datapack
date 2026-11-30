@@ -1,3 +1,4 @@
+scoreboard players set #phase_entered rw.sys 1
 $data modify storage railway:tasks tasks.t$(task).report.phase set value "brake_and_prepare"
 execute unless score @s rw.vel matches 0 run return 1
 $data modify storage railway:route_work copy set value {source:$(original),dwell:200}

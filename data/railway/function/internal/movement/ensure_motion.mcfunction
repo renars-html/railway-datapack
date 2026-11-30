@@ -23,3 +23,8 @@ execute unless score @s rw.stopidx matches 0..15 run scoreboard players set @s r
 execute unless score @s rw.auto matches 0..1 run scoreboard players set @s rw.auto 0
 execute unless score @s rw.traffic matches 0..1 run scoreboard players set @s rw.traffic 0
 execute unless score @s rw.trwait matches 0..1 run scoreboard players set @s rw.trwait 0
+execute unless score @s rw.auth matches 0.. run scoreboard players set @s rw.auth 0
+execute unless score @s rw.authwait matches 0..1 run scoreboard players set @s rw.authwait 0
+execute unless score @s rw.authhalt matches 0..1 run scoreboard players set @s rw.authhalt 0
+execute unless score @s rw.authdirty matches 0..1 run scoreboard players set @s rw.authdirty 0
+execute unless score @s rw.authpos matches 0.. run scoreboard players set @s rw.authpos 0

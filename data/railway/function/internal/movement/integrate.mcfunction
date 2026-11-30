@@ -3,6 +3,7 @@ execute if score @s rw.run matches 1 if score @s rw.emerg matches 0 if score @s 
 execute if score @s rw.station matches 1 if score @s rw.route matches 0 run function railway:internal/movement/station_limit
 execute if score @s rw.station matches 1 if score @s rw.route matches 1.. run function railway:internal/routes/cached_limit
 execute if score @s rw.traffic matches 1 if score @s rw.override matches 0 run function railway:internal/traffic/limit
+execute if score @s rw.auth matches 1.. if score @s rw.override matches 0 run function railway:internal/physical/limit
 execute if score @s rw.override matches 1 run scoreboard players operation #target rw.sys = #max_velocity rw.sys
 execute if score @s rw.override matches 1 run scoreboard players operation @s rw.vel = #max_velocity rw.sys
 execute if score @s rw.vel < #target rw.sys run function railway:internal/movement/accelerate

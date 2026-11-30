@@ -8,4 +8,5 @@ $execute unless data storage railway:authority networks.n$(network).clients.c2{s
 $execute unless data storage railway:authority networks.n$(network).clients.c3{state:"queued",ticket:3} run scoreboard players set #at_valid rw.sys 0
 $execute if score #at_valid rw.sys matches 1 run data modify storage railway:tasks tasks.t$(task).report.checks append value "authority_reload_keeps_occupancy_and_fifo"
 execute unless score #at_valid rw.sys matches 1 run function railway:internal/tasks/authority_fail with storage railway:task_work ctx
+function railway:internal/tasks/reload_verified with storage railway:task_work ctx
 function railway:internal/tasks/authority_next with storage railway:authority_test ctx
