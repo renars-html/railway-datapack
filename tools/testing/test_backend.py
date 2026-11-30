@@ -102,15 +102,15 @@ def main():
   v,m,p,c=world(base,count)
   elapsed=run(v,m)
   assert report(v)['state']=='passed',(count,elapsed,report(v),m['_scores'])
-  assert len(report(v)['checks'])==25 and report(v)['checks_passed']==25 and report(v)['suite']==15,report(v)
+  assert len(report(v)['checks'])==34 and report(v)['checks_passed']==34 and report(v)['suite']==16,report(v)
   assert not v.data['railway:authority']['networks']
-  assert v.reloads==2
+  assert v.reloads==3
   assert v.score['@s','rw.run']==0 and v.score['@s','rw.vel']==0
   assert v.score['@s','rw.route']==1 and v.score['@s','rw.traffic']==0
   assert c[-1]['Items'][0]['count']==13
   assert all(b['owner']==b['external']==b['external_owner']==0 for b in v.data['railway:traffic']['paths']['p1']['blocks'].values())
   assert 'cargo' not in v.data['railway:tasks']['tasks']['t1']
-  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, two reloads, 25 checks, restored held service and clean occupancy.',flush=True)
+  print(f'PASS complete actual task state machine with {count} carts: {elapsed+1} ticks, three reloads, 34 checks, restored held service and clean occupancy.',flush=True)
  # Stop/preemption and explicit cancellation have the same journaled cleanup path.
  for phase in (0,4,7,12):
   v,m,p,c=world(base,20)

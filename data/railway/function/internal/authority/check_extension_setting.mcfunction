@@ -1,0 +1,2 @@
+$execute if data storage railway:authority networks.n$(network).resources.r$(resource){owner:$(train)} unless data storage railway:authority networks.n$(network).resources.r$(resource){setting:$(setting)} run scoreboard players set #au_valid rw.sys 0
+$execute unless data storage railway:authority networks.n$(network).resources.r$(resource){owner:$(train)} run scoreboard players set #au_complete rw.sys 0

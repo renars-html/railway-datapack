@@ -86,11 +86,19 @@ It executes actual function sources in a limited command interpreter, including
 require the in-game gate. Diagnostic assertions add work only while a task runs.
 
 Backend/command acceptance uses automated in-Minecraft scenarios for every batch;
-manual checks are reserved for survival UI and final player interactions. Use `api/test/authority {train:T}` for a focused 17-check reservation scenario
-with one reload (normally seconds). `api/test/start {train:T}` retains the full
-25-check integration scenario with two reloads and real train movement. Both use
+manual checks are reserved for survival UI and final player interactions. Use `api/test/authority {train:T}` for a focused 26-check reservation/handover scenario
+with two reloads (normally seconds). `api/test/start {train:T}` retains the full
+34-check integration scenario with three reloads and real train movement. Both use
 a task-owned isolated logical-client network.
 See [AUTHORITY.md](AUTHORITY.md) for the reservation API and its integration limits.
 Run `python tools/testing/test_authority.py` for the additional deterministic API
 invariant suite. These checks do not yet demonstrate two moving trains sharing
 physical track.
+
+Authority `extend` retains the current plan and occupied rear until a complete
+next grant is available. A separate handover queue takes priority over new
+admission. `cancel_extension` keeps the old grant; `release_unused` clears only
+unentered locks omitted from the current plan. Suspension/reload retains pending
+handover tickets. Physical movement integration remains the next milestone.
+Developers can also run `python tools/testing/test_handover.py` for per-write replay
+and handover interleaving invariants.

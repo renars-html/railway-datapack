@@ -1,3 +1,5 @@
+execute if data storage railway:authority_work head{kind:"extend"} run return run function railway:internal/authority/process_extension with storage railway:authority_work head
+scoreboard players set #au_mode rw.sys 0
 execute store result score #au_known rw.sys run function railway:internal/authority/client_known with storage railway:authority_work head
 execute unless score #au_known rw.sys matches 1 run return run function railway:internal/authority/invalid_client with storage railway:authority_work head
 # A cancelled/replaced ticket is stale; it must not grant a new request accidentally.

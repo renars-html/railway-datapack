@@ -105,7 +105,7 @@ def main():
  # and cancellation while logical resources/queues are held. No manual checklist.
  from test_backend import compiled_fixture,world,report,tick
  base=compiled_fixture()
- for prefix in (0,7,16,17):
+ for prefix in (0,7,20,23,26):
   v,m,p,c=world(base,20);v.data['railway:tasks']['tasks']['t1']['report']['stage']=14
   v.fn('internal/tasks/authority_init',{'task':1})
   for i in range(prefix):
@@ -114,23 +114,23 @@ def main():
    v.data.setdefault('railway:authority_test',{})['ctx']=ctx
    v.fn('internal/tasks/authority_case',ctx)
    assert report(v)['state']!='failed',(i,report(v))
-  if prefix==17:assert len(report(v)['checks'])==17
+  if prefix==26:assert len(report(v)['checks'])==26
   v.switch(p);assert v.fn('api/task/cancel',{'task':1})[1]
   tick(v,m)
   assert report(v)['state']=='cancelled'
   assert not v.data['railway:authority']['networks']
- print('PASS all 17 authority scenarios, test-write lease and cancellation cleanup at four checkpoints.',flush=True)
+ print('PASS all 26 authority scenarios, test-write lease and cancellation cleanup at five checkpoints.',flush=True)
  from test_backend import run
  for count in (1,20,64):
   v,m,p,c=world(base,count,suite='authority')
   if count==20:
    v.switch(m);v.score['@s','rw.vel']=3000
   elapsed=run(v,m,limit=150)
-  assert report(v)['state']=='passed' and report(v)['checks_passed']==17
-  assert report(v)['scope']=='authority' and v.reloads==1
+  assert report(v)['state']=='passed' and report(v)['checks_passed']==26
+  assert report(v)['scope']=='authority' and v.reloads==2
   assert not v.data['railway:authority']['networks']
   assert v.score['@s','rw.run']==v.score['@s','rw.vel']==0
- print('PASS focused 1/20/64-cart entry, moving-start braking, one reload and restored held service.',flush=True)
+ print('PASS focused 1/20/64-cart entry, moving-start braking, two reloads and restored held service.',flush=True)
 
 
 

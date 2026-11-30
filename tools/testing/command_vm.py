@@ -75,6 +75,7 @@ class VM:
   for line in self.programs[name]:
    if not line or line.startswith('#'):continue
    if line.startswith('$'):
+    assert '$(' in line, f'{name}: macro command without a variable'
     line=re.sub(r'\$\((\w+)\)',lambda m:json.dumps(args[m[1]],separators=(',',':')) if isinstance(args[m[1]],(dict,list)) else str(args[m[1]]),line[1:])
     line=re.sub(r'(g|n|e|p|j)"(\d+)"',r'\1\2',line)
    program.append(line)

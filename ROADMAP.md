@@ -1,21 +1,20 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms cycle 14's one-command regression passed. Automatic
+Status: the player confirms cycle 15's focused reservation scenario passed. Automatic
 in-Minecraft scenarios are now the required acceptance method for **all backend
 and command work**. Extend the runner rather than handing off manual command
 checklists. Manual testing is reserved for survival UI and other final player
 interactions/client-visible behavior. Offline tests supplement the real game;
 they do not replace its command parsing and reload behavior.
 
-This batch adds shared conflict resource definitions, atomic whole-authority
-reservation, FIFO admission, explicit occupancy/tail clearance, junction setting
-locks and persistent suspended ownership. A focused scenario runs 17 reservation
-checks with one reload; the full regression runs 25 checks with two reloads, including the real train controls. Both
-use the existing train/fixture and structured task lifecycle. This batch awaits
-[cycle 15](TESTING.md). Moving trains still use the single-controller
-prototype: the new reservation service is not yet connected to motion/switch
-actuation. Dedicated-server recovery and fleet-scale profiling remain deferred.
+This batch adds authority handover while retaining the occupied rear, a separate
+owner-priority queue, cancellation and interrupted-commit recovery, repeated-plan
+refill, explicit unused-lock cleanup and suspended-ticket persistence. The
+focused scenario runs 26 checks with two reloads; the full regression runs 34
+checks with three reloads, awaiting [cycle 16](TESTING.md). Physical motion still
+uses one controller; authority-to-geometry integration and physical switch
+actuation come next. Dedicated-server recovery and fleet profiling remain deferred.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -289,10 +288,9 @@ and in ignored formats. Only actual runtime resources use `.mcfunction`, registr
 
 Next: verify the expanded automatic 20-cart scenario, then connect the new shared
 conflict authority service to compiled physical path intervals and per-train
-stopping envelopes. Implement authority extension/handover while retaining the
-occupied rear and exit; the current service admits new plans only from idle.
-Add independent controller/origin binding and simultaneous
-train fixtures; perform physical junction actuation under the authority's lock.
+stopping envelopes. Authority handover now retains the occupied rear and exit,
+including suspended pending requests and partial-commit replay. Add independent
+controller/origin binding and simultaneous train fixtures; perform physical junction actuation under the authority's lock.
 Prove clearance/holding lengths for each consist/profile and reconcile every
 occupied footprint before admission. Only then claim shared-track movement.
 Keep route/chunk ownership and reference counting explicit before general network
@@ -322,11 +320,14 @@ must precede survival access.
 
 The new [authority service](AUTHORITY.md) separates physical conflict resource IDs
 from direction-specific plan IDs. Plans reserve all required resources and a track
-exit together, or acquire nothing. Strict FIFO tickets provide deterministic
-admission; a blocked head prevents overtaking. Entry marks occupancy, tail
+exit together, or acquire nothing. Separate FIFO queues provide deterministic order within initial admission and
+owner handover; handovers take priority so waiting admissions cannot strand an
+existing owner. Blocked handover heads still prevent overtaking. Entry marks occupancy, tail
 clearance releases only that resource, and the remaining exit/junction resources
 stay reserved. Unknown/retired clients and missing entities cannot silently free
-ownership. A replayable `granting` journal precedes resource writes. Definitions
+ownership. A replayable `granting` journal precedes initial or extension writes. Owned
+junction settings cannot change during handover; omitted occupied resources stay
+held, and only explicit tail-clear or unused-resource callbacks release them. Definitions
 are sealed; mutable queue/client/occupancy records persist over reload.
 
 This service is command-driven and physical resource aliasing is declared by the
@@ -335,7 +336,7 @@ room, switch actuation and movement integration remain incomplete. Plans that
 alias the same track incorrectly can still defeat exclusion, and conservative
 FIFO/whole-plan admission does not establish general deadlock freedom. Runtime
 limits are explicit: 64 resources/32 plans/128 clients per network, 16 requirements
-per plan, queue 32 and 16 scheduled networks. Processing visits one network and at
+per plan, entry queue 32, handover queue 128 and 16 scheduled networks. Processing visits one network and at
 most one queued head per tick; fleet capacity is still unmeasured.
 
 Current traffic tables are compiled once when a service is created (or lazily

@@ -1,77 +1,63 @@
-# Test cycle 15: automatic shared-conflict authority checks
+# Test cycle 16: automatic authority handover
 
-Cycle 14 passed. Automated scenarios are now the standard for **all backend and
-command testing**. No manual backend checklist is needed for this batch.
-
-Update the pack and `/reload`, then run the focused scenario in Creative:
+Cycle 15 passed. Update the pack, `/reload`, and use the same focused command in
+Creative with your existing **20-cart train and assigned branch service**:
 
 ```mcfunction
 /function railway:api/test/authority {train:TRAIN}
 ```
 
-Reuse your existing **20-cart train, compiled branch path and assigned two-stop
-service**, speed at least 7.5, with a clear signal and no emergency override.
-No fixture rebuild or station setup is needed. Leave the game unpaused and avoid
-changing inventories or controls until it finishes (usually 5–15 seconds; it
-first brakes if the train is moving).
+Keep the manual signal clear, speed at least 7.5, and leave inventories/controls
+alone until completion. No rebuilding or station setup is needed. Expect
+**`state:"passed"`, `checks_passed:26`, `expected_checks:26`, `suite:16`**.
+There are **two automatic reloads**, normally finishing in about 10–20 seconds
+plus any initial braking/reload delay. The original service/profile and traffic
+setting are restored; the train stays held. Report the completion message.
 
-Expect **`state:"passed"`, `checks_passed:17`, `expected_checks:17`, `scope:"authority"`, `suite:15`**.
-The focused runner performs **one reload** automatically. The original service/profile
-and traffic setting are restored, and the train stays held. Report the completion
-message; on failure it includes the phase/error and authority case if applicable.
-No additional riding/visual test is requested because this batch changes backend
-reservation logic, not final player interactions.
+No manual backend or visual tests are requested. Progress/cancellation still use
+`api/task/status {task:TASK}` and `api/task/cancel {task:TASK}`. Completion is compact;
+status includes individual checks and the failing authority case when relevant.
+The full `api/test/start {train:TRAIN}` integration suite remains available with
+34 checks and three reloads; it is not required for this handoff.
 
-Progress and cancellation remain:
+## New automatic coverage
 
-```mcfunction
-/function railway:api/task/status {task:TASK}
-/function railway:api/task/cancel {task:TASK}
-```
+The focused suite retains all prior reservation checks and adds:
 
-Completion now prints a compact report; status retains the full list of checks.
-Manual stop/emergency stop takes priority and cancels. Other edits cancel and must
-be retried after cleanup. Missing members never cause replacement carts or cargo
-reconstruction. Unavailable controllers suspend the journal until restored.
+- Handover admission when all 32 ordinary queue slots are full.
+- Repeated-plan refill after tail-cleared resources, without phantom new tickets
+  for an already complete grant.
+- Refusing an owned junction setting change and unsafe unused-resource release.
+- Retaining the old plan/occupied rear when the next grant is blocked or cancelled.
+- Rejecting stale cancelled tickets after a newer extension is queued.
+- Replaying a partial extension while preserving its occupied overlap; callbacks
+  cannot move/release resources during the partial-commit state.
+- Preserving a suspended handover's ticket and occupied footprint across reload,
+  then completing the same request after readiness returns.
+- Releasing old locks only when appropriate, allowing waiting admissions to proceed.
 
-## What is automated
+Clients are logical actors in a task-owned isolated network. The real train is
+held and its membership/cargo protected. No train/cart spawning, registration
+changes or terrain edits occur. Physical interval mapping, stopping envelopes,
+multiple moving controllers and actual switch actuation remain subsequent work;
+this is not a physical multi-train safety or fleet-capacity test.
 
-For full integration testing, `api/test/start {train:TRAIN}` still runs all 25
-checks and two reloads (roughly 2–4 minutes). It is not required for this handoff.
+Cancellation/failure holds the train and deletes only its temporary network.
+Unknown/retired clients never free their held resources automatically. Suspending
+a pending handover retains its queue head and can block later admissions until
+resume/repair; complex reservation cycles are not automatically resolved.
 
-The eight prior full-suite checks cover ordered exact station centers, reload during dwell,
-automatic departure, occupied-section braking/resume, signal/manual holds,
-emergency control and unchanged membership/cargo/server positions.
-
-The focused scenario runs the seventeen new checks in an isolated, task-owned reservation network with
-**logical opposing clients**. They cover:
-
-- Shared physical resource IDs, opposing plans and immutable definitions.
-- Complete authority including an exit, with no partial claims on denial.
-- Strict FIFO admission, idempotent requests, cancellation and ticket identity.
-- Occupancy, tail clearance and junction setting lock lifetime.
-- Retained suspended ownership and queued tickets across its real reload.
-- Replaying an interrupted grant and bounded queue backpressure.
-- Removing only the task-owned temporary fixture on completion/cancellation.
-
-The logical clients do not spawn trains/carts or alter real train registrations.
-The new authority service does not yet control physical motion or switches; this
-is not a simultaneous-moving-train or capacity test. Physical interval mapping,
-stopping-envelope admission and multiple active controllers are next. See
-[AUTHORITY.md](AUTHORITY.md) for the backend interfaces and precise limits.
-
-## Offline checks
+## Offline verification
 
 ```sh
 python tools/testing/test_backend.py
 python tools/testing/test_authority.py
+python tools/testing/test_handover.py
 ```
 
-The stdlib-only interpreter executes shipped function sources: full scenarios
-with 1/20/64 carts; seven maximum-speed braking profiles; cancellation/failure
-cleanup; strict API input, FIFO, ownership, replay and scheduler invariants; and
-1,600 interleaved reservation operations. It uses structural equality for NBT
-writes and subset matching only for predicates. It is deliberately not a complete
-Minecraft emulator. Command parsing, actual reload timing and eventual final
-player interactions still require Minecraft validation. Python and Markdown
-artifacts are ignored by Minecraft.
+The shipped-source interpreter covers 1/20/64 carts, focused/full scenarios,
+cleanup, queue/ownership invariants, migration, 1,600 baseline and 2,000 handover
+interleavings. Handover replay is tested after every one of its 12 persistent
+write/removal checkpoints. These tests are not a Minecraft parser, physics engine
+or filesystem crash-consistency guarantee. The automated in-game scenario remains
+the acceptance gate. Python and Markdown files are ignored by Minecraft.

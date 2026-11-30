@@ -26,6 +26,30 @@ execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_
 $data modify storage railway:authority_test input set value {network:$(network),plan:3,requirements:[{resource:4,setting:-1}]}
 execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
 execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),resource:5,junction:0}
+execute store result score #at_result rw.sys run function railway:api/authority/add_resource with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),resource:6,junction:1}
+execute store result score #at_result rw.sys run function railway:api/authority/add_resource with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),resource:7,junction:0}
+execute store result score #at_result rw.sys run function railway:api/authority/add_resource with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),plan:4,requirements:[{resource:3,setting:-1},{resource:4,setting:-1}]}
+execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),plan:5,requirements:[{resource:2,setting:1},{resource:4,setting:-1}]}
+execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),plan:6,requirements:[{resource:4,setting:-1},{resource:5,setting:-1}]}
+execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),plan:7,requirements:[{resource:4,setting:-1},{resource:6,setting:0},{resource:7,setting:-1}]}
+execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
+$data modify storage railway:authority_test input set value {network:$(network),plan:8,requirements:[{resource:6,setting:1},{resource:7,setting:-1}]}
+execute store result score #at_result rw.sys run function railway:api/authority/add_plan with storage railway:authority_test input
+execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
 $data modify storage railway:authority_test input set value {network:$(network)}
 execute store result score #at_result rw.sys run function railway:api/authority/seal with storage railway:authority_test input
 execute unless score #at_result rw.sys matches 1 run scoreboard players set #at_valid rw.sys 0
