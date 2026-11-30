@@ -12,5 +12,5 @@ scoreboard players operation #cruise rw.sys *= #thousand rw.sys
 scoreboard players operation #cruise rw.sys /= #selected_factor rw.sys
 $scoreboard players operation @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)}] rw.cruise = #cruise rw.sys
 data modify storage railway:api result set value {ok:1b}
-tellraw @s {"text":"[Railway] Speed, acceleration and deceleration configured: blocks/s; rates rounded to 0.5 and clamped to 2..5 blocks/s². Inspect for effective settings.","color":"aqua"}
+execute unless score #api_silent rw.sys matches 1 run tellraw @s {"text":"[Railway] Speed, acceleration and deceleration configured: blocks/s; rates rounded to 0.5 and clamped to 2..5 blocks/s². Inspect for effective settings.","color":"aqua"}
 return 1

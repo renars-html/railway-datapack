@@ -12,4 +12,6 @@ function railway:internal/geometry/restore_base
 execute unless score #new_route_ok rw.sys matches 1 run return 0
 data modify storage railway:route_work ctx.geometry set from storage railway:route_work path_request.path
 function railway:internal/routes/mark_path with storage railway:route_work ctx
+data modify storage railway:traffic_work ctx.geometry set from storage railway:route_work path_request.path
+function railway:internal/traffic/ensure_path with storage railway:traffic_work ctx
 return 1

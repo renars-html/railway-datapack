@@ -12,5 +12,7 @@ execute store result score #selected rw.sys run data get storage railway:scratch
 execute store result storage railway:scratch ctx.id int 1 run scoreboard players get #selected rw.sys
 execute store result score #valid rw.sys run function railway:internal/registry/select with storage railway:scratch ctx
 execute unless score #valid rw.sys matches 1 run return 0
+execute store result score #task_allowed rw.sys run function railway:internal/tasks/guard
+execute unless score #task_allowed rw.sys matches 1 run return 0
 
 return run function railway:internal/registry/attach with storage railway:scratch ctx

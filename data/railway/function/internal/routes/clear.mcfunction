@@ -7,5 +7,5 @@ $scoreboard players set @e[type=minecraft:marker,tag=railway.active,scores={rw.t
 $scoreboard players set @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)}] rw.remain 0
 $data remove storage railway:state trains.t$(id).service_route
 data modify storage railway:api result set value {ok:1b}
-tellraw @s {"text":"[Railway] Service route cleared. Train held; manual station/configuration APIs available.","color":"aqua"}
+execute unless score #api_silent rw.sys matches 1 run tellraw @s {"text":"[Railway] Service route cleared. Train held; manual station/configuration APIs available.","color":"aqua"}
 return 1

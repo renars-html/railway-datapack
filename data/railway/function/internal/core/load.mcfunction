@@ -20,3 +20,8 @@ execute unless data storage railway:state routes_schema run function railway:int
 execute unless data storage railway:state graph_schema run function railway:internal/graph/init
 execute unless data storage railway:state geometry_schema run function railway:internal/geometry/init
 execute unless data storage railway:state recovery_schema run function railway:internal/recovery/init
+execute unless data storage railway:state traffic_schema run function railway:internal/traffic/init
+scoreboard players set #eight rw.sys 8
+execute unless data storage railway:state tasks_schema run function railway:internal/tasks/init
+scoreboard players set #task_action rw.sys 0
+scoreboard players set #api_silent rw.sys 0

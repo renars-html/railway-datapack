@@ -10,6 +10,12 @@ execute unless score #different rw.sys matches 0 run return 0
 scoreboard players set #occupied rw.sys 0
 $execute as @e[tag=railway.cart,scores={rw.train=$(id)}] on passengers if entity @s[type=minecraft:player] run scoreboard players set #occupied rw.sys 1
 execute unless score #occupied rw.sys matches 0 run return 0
+# Missing/unavailable members must never free their recorded occupied sections.
+scoreboard players set #retire_traffic rw.sys 0
+$execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id),rw.traffic=1}] run scoreboard players set #retire_traffic rw.sys 1
+execute if score #retire_traffic rw.sys matches 1 store result score #retire_members rw.sys run function railway:internal/movement/validate with storage railway:scratch ctx
+$execute if score #retire_traffic rw.sys matches 1 if score #retire_members rw.sys matches 1 as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] run function railway:internal/traffic/disable_controller
+execute if score #retire_traffic rw.sys matches 1 unless score #retire_members rw.sys matches 1 run tellraw @s {"text":"[Railway] Uncertain traffic ownership retained for the retired train; reconcile missing members before reusing those sections.","color":"yellow"}
 $execute as @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] run function railway:internal/recovery/cancel
 $scoreboard players set @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] rw.run 0
 $tag @e[type=minecraft:marker,tag=railway.controller,scores={rw.train=$(id)}] remove railway.active

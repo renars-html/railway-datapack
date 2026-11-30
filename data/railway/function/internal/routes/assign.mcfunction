@@ -10,5 +10,5 @@ execute unless score #valid rw.sys matches 1 run return 0
 $execute as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)}] run function railway:internal/routes/assign_controller with storage railway:scratch ctx
 $data modify storage railway:state trains.t$(id).service_route set value $(route)
 data modify storage railway:api result set value {ok:1b}
-tellraw @s {"text":"[Railway] Shared route assigned. Use start for automatic ordered station service.","color":"aqua"}
+execute unless score #api_silent rw.sys matches 1 run tellraw @s {"text":"[Railway] Shared route assigned. Use start for automatic ordered station service.","color":"aqua"}
 return 1

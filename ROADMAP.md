@@ -1,14 +1,12 @@
 # Railway backend roadmap
 
 Target: Minecraft Java Edition **26.3**, data pack format **121.0**.
-Status: the player confirms graph-selected physical outer/detour circuits pass.
-At the user's request, larger batches now precede Minecraft handoff. This batch
-adds geometry-aware station registration, reusable automatic service on compiled
-paths, path-specific braking cache keys and revalidated automatic reload recovery,
-awaiting [cycle 13 tests](TESTING.md). Normal running intent and exact remaining
-dwell survive recovery; explicit manual/emergency holds stay held and override
-never resumes automatically. One prototype train remains the traffic scope.
-Dedicated-server recovery and fleet-scale profiling remain unverified/deferred.
+Status: the player confirms cycle 13 graph-path station service, cache reuse and
+automatic reload/quit recovery all pass. Larger batches remain the default.
+This batch adds persistent task automation, a single-command regression adapter,
+shared-cache service copies and the first geometry-scoped conditional traffic
+stops, awaiting [cycle 14](TESTING.md). One bound runtime train remains the traffic
+scope. Dedicated-server recovery and fleet-scale profiling remain deferred.
 
 Build a command-driven backend first. Crafting, coupling tools, station blocks,
 player menus, redstone interfaces, and survival costs come after the backend
@@ -25,6 +23,7 @@ limited set of rail configurations. Expand that set through tested milestones.
 | 2 | One working train | Use a manually registered short test path; create one train controller, ordered cart membership, distance-based spacing, and a shared speed/progress update. | Three carts follow the same path through straights, curves, and slopes with stable spacing during acceleration and braking. Cargo and passenger tests pass. |
 | 3 | Stop and start | Prioritize smooth, configurable acceleration/deceleration in blocks/s²; add fractional progress, start, service braking, a latched emergency stop, independent stop reasons, target speed and stationary holding. | Every cart stops as one train, stays stopped on supported slopes and powered rails, and resumes without spacing changes. Removing one stop reason cannot override another. |
 | 4 | Track graph and reusable routes | Register stations/waypoints, discover track in bounded jobs, build a directed graph, run creation-time pathfinding, and publish versioned shared routes. | Two trains use the same completed route without running pathfinding while travelling. Ordered waypoints, unreachable destinations, and explicit route rebuilding work. |
+| 4a | Automated operations and acceptance | Persistent task IDs, structured progress/results, cancellation and guarded API actions; reuse fixtures/routes for one-command regressions. | The 20-cart regression drives station, reload, traffic and control checks without manual command sequences, restores service, and exposes results suitable for future menus. |
 | 5 | Stations and traffic control | Add station stop positions, dwell timers, conflict sections, reservations, junction locks, and signal-derived stop reasons. | Opposing trains cannot enter the same reserved conflict section. A junction remains locked until the final cart clears it. Trains stop accurately at stations. |
 | 6 | Multiplayer reliability and performance | Handle partial chunk loading, reload/restart reconciliation, broken track, missing carts, concurrent requests, ownership, and profiling. | Recovery never duplicates a cart or frees an occupied section merely because it unloaded. Measured operating limits and repeatable server benchmarks are documented. |
 | 7 | Survival interaction layer | Connect survival interactions to the proven function API; add recipes, costs, permissions, feedback, and cleanup rules. | Players can create trains and routes without operator commands while the backend retains the same validation and limits. |
@@ -141,8 +140,7 @@ that to a head target using the ordered consist length; repeated approaches must
 stop the same center at the same marker. Stations add a stop target and dwell
 timer to the existing stop system. A signal is a station-like stopping boundary: stop only when its following
 track block/conflict section is occupied or unavailable. Following-block occupancy
-and boundaries are compiled at route creation, with tail-clear release. An
-operator boolean is the current test adapter; physical signal interaction comes
+and boundaries are compiled at route creation, with tail-clear release. A geometry-scoped external-occupancy adapter is now available; physical signal interaction comes
 after the backend. Emergency override may deliberately bypass these conditions. Reserve physical conflict sections so routes in opposite directions
 still contend for the same track. Include crossing and junction conflicts.
 
@@ -223,7 +221,7 @@ and freeze dwell while validation or a manual hold is pending. Never infer that
 time out of the world was simulated. Explicit stop/emergency/admin geometry or
 route changes cancel the pending restart; override never restores automatically.
 A 200-check readiness timeout faults and discards resume intent, requiring repair
-and explicit start. Graceful reload/quit behavior still needs the new player gate;
+and explicit start. Graceful reload/quit behavior passed cycle 13;
 dedicated-server and crash/file-consistency recovery must be tested separately.
 
 On reload/restart, initialize only absent data, reconcile controllers and carts,
@@ -280,14 +278,51 @@ benchmark notes, and other development files outside runtime resource directorie
 and in ignored formats. Only actual runtime resources use `.mcfunction`, registry
 `.json`, or `pack.mcmeta`; do not create placeholder runtime resources for planning.
 
-Next: verify graph-path station service, geometry-specific profile reuse and
-automatic reload/quit recovery as one combined 20-cart gate. Then develop a larger
-traffic batch: generated following-block/conflict groups, occupancy, movement
-authority, tail-clear switch locks and multi-train fixture support. Keep route and
-chunk ownership/reference counting explicit before general network publication.
+Next: verify the one-command 20-cart regression scenario, then extend traffic
+from the current eight geometry-scoped sections to physical conflict groups
+shared between routes, atomic stopping-envelope movement authority and tail-clear
+switch locks. Add independent runtime origins/controllers and simultaneous train
+fixtures before claiming shared-track support. Keep route and chunk ownership/
+reference counting explicit before general network publication.
+
+Automation now moves ahead of further manual test expansion. Persistent tasks
+have stable IDs, state/phase/progress, bounded phase timeouts, structured results,
+cancellation, interruption by operator edits and reload-safe journals. The shipped
+Creative regression adapter drives existing function controls, clones a service
+while sharing its cache, verifies station order/centers, triggers one real reload
+during dwell, tests conditional traffic/control holds, and compares membership,
+cargo and server positions. It restores the original service/profile and leaves
+the train held. Temporary task snapshots are removed on completion; reports and
+the small copied service remain available for inspection. No terrain/carts are
+rebuilt for a regression run. A suspended controller retains its journal and
+uncertain ownership rather than spawning replacements.
+
+Extend this foundation with automated fixture/scenario selection and bounded
+job queues, repeatable failure injection and dedicated-server scenarios. Keep a
+small human gate for client rendering/passenger comfort. Future survival menus
+will consume validated, whitelisted API actions and task statuses; no arbitrary
+stored function dispatch, player ownership bypass or Creative diagnostics will
+be exposed as a survival interaction. The current action lease prevents a test
+from fighting operator input. Ownership, quotas and player-facing permissions
+must precede survival access.
+
+Current traffic tables are compiled once when a service is created (or lazily
+when enabling an older compiled path), shared by trains referencing that geometry,
+and track a conservative continuous whole-consist footprint. Occupied sections
+stay held until the tail clears; missing entities do not release ownership.
+External occupancy is an operator/test adapter, not multi-train reservations.
+Signals brake before the section boundary using a bounded discrete solver with
+the configured deceleration. Unanticipated obstacles inside braking distance
+fault/hold. Station braking remains cached; generalized signal authority/cache
+compilation follows physical conflict groups. These eight sections are not yet
+physical conflict IDs shared across outer/detour paths, so traffic enabling
+explicitly rejects multiple active controllers. Do not infer collision safety
+between different routes or deadlock freedom from this prototype.
+
 Compact edge runtime geometry, manual rail discovery and survival UI follow the
-core backend; dedicated-server recovery remains an independent validation gate.
-Fleet profiling stays deferred at the user's request.
+core backend. Fleet profiling remains deferred at the user's request; the
+regression runner's extra assertions are opt-in and removed from the normal
+runtime path when no task is active.
 
 Version reference: [official Java Edition 26.3 release notes](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-3),
 Technical Changes (data pack version 121.0). The movement design above is proposed

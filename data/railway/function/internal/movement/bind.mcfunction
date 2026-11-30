@@ -28,5 +28,5 @@ $data modify storage railway:dev loop_train set value $(id)
 $data modify storage railway:state trains.t$(id).route set value "dev_loop"
 $data modify storage railway:state trains.t$(id).state set value "stopped"
 data modify storage railway:api result set value {ok:1b}
-tellraw @s {"text":"[Railway] Registered train bound and held on the loop. Use api/train/start {train:ID}. Old test carts are parked in the center.","color":"aqua"}
+execute unless score #api_silent rw.sys matches 1 run tellraw @s {"text":"[Railway] Registered train bound and held on the loop. Use api/train/start {train:ID}. Old test carts are parked in the center.","color":"aqua"}
 return 1

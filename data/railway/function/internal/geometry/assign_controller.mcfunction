@@ -1,3 +1,4 @@
+execute if score @s rw.traffic matches 1 run function railway:internal/traffic/disable_controller
 function railway:internal/recovery/cancel
 teleport @s @e[type=minecraft:marker,tag=railway.dev.anchor,limit=1]
 $scoreboard players set @s rw.geom $(path)

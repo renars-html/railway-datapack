@@ -16,18 +16,23 @@ Persistent train/member/controller UUIDs, explicit membership, 1–64 normal/che
 cart compositions, fractional movement, physical speed/rates, manual/signal holds,
 service/emergency control, saved train-center stations, immutable graphs and
 waypoint-aware Dijkstra, shared geometry compilation, automatic ordered service,
-profile caches, persistent fixture loading and revalidated automatic recovery.
+profile caches, persistent fixture loading, revalidated automatic recovery,
+conditional section stops and a persistent one-command regression runner.
 
 Function namespaces: `api/train/` for train operations, `api/route/` for service
 routes, `api/graph/` and `api/path/` for topology/geometry, `api/network/` for fixture
-loading, `dev/` for test helpers, `internal/` for implementation. These remain
+loading, `api/task/` for task status/cancellation, `api/test/` for Creative regression,
+`api/traffic/` for prototype section controls, `dev/` for fixtures, and `internal/`
+for implementation. These remain
 operator APIs; ownership enforcement and survival interactions are future work.
 
 The track geometry is generated/stored; physical rail edits do not reroute trains.
 The small/large/branch builders are destructive test fixtures (documented in prior
 tests). The branch fixture uses a 76×36×6 volume; old terrain cannot be restored.
 The current test harness permits one bound train and sets switches only while
-stopped/unoccupied. Shared-traffic reservations and runtime switch locks are next.
+stopped/unoccupied. Eight geometry-scoped sections now support conditional stops and tail-clear
+occupancy for the single controller. Shared physical conflict reservations,
+simultaneous trains and runtime switch locks are next.
 
 ## Current controls
 
@@ -58,3 +63,22 @@ crash consistency are not yet validated. Fleet profiling is deferred.
 All human documentation uses .md and development tools use .py, which Minecraft
 ignores. Only actual runtime resources use .mcfunction, resource .json and
 pack.mcmeta; resource directories use singular names such as function.
+
+## Faster regression tests
+
+With the existing branch fixture, compiled path and two-stop service still
+assigned, use Creative mode and run `railway:api/test/start {train:T}`. It drives
+the station/reload/traffic/control checks and reports pass/fail automatically;
+follow [TESTING.md](TESTING.md) for the short acceptance gate. Reports survive
+reload and are available through `api/task/status {task:I}`; `api/task/cancel`
+holds and restores the original service. Existing cargo is compared, never reset.
+
+`api/route/copy {route:R,dwell:200}` makes a ready immutable service copy with a
+new ID and dwell, reusing the existing geometry and braking cache. This is also
+used by the test adapter. Generic task status and guarded actions are groundwork
+for later survival menus; the regression API remains Creative/operator-only.
+
+Developers can run `python tools/testing/test_backend.py` without dependencies.
+It executes actual function sources in a limited command interpreter, including
+1/20/64-cart task scenarios. Minecraft command parsing, rendering and riders still
+require the in-game gate. Diagnostic assertions add work only while a task runs.

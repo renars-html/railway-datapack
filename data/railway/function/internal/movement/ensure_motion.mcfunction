@@ -21,3 +21,5 @@ scoreboard players operation @s rw.brake *= #ten rw.dev
 execute unless score @s rw.route matches 0.. run scoreboard players set @s rw.route 0
 execute unless score @s rw.stopidx matches 0..15 run scoreboard players set @s rw.stopidx 0
 execute unless score @s rw.auto matches 0..1 run scoreboard players set @s rw.auto 0
+execute unless score @s rw.traffic matches 0..1 run scoreboard players set @s rw.traffic 0
+execute unless score @s rw.trwait matches 0..1 run scoreboard players set @s rw.trwait 0

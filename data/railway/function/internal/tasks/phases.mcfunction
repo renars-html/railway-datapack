@@ -1,0 +1,17 @@
+execute if score #test_stage rw.sys matches 0 run return run function railway:internal/tasks/phase_0 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 1 run return run function railway:internal/tasks/phase_1 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 2 run return run function railway:internal/tasks/phase_2 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 3 run return run function railway:internal/tasks/phase_3 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 4 run return run function railway:internal/tasks/phase_4 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 5 run return run function railway:internal/tasks/phase_5 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 6 run return run function railway:internal/tasks/phase_6 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 7 run return run function railway:internal/tasks/phase_7 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 8 run return run function railway:internal/tasks/phase_8 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 9 run return run function railway:internal/tasks/phase_9 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 10 run return run function railway:internal/tasks/phase_10 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 11 run return run function railway:internal/tasks/phase_11 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 12 run return run function railway:internal/tasks/phase_12 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 13 run return run function railway:internal/tasks/phase_13 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 14 run return run function railway:internal/tasks/phase_14 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 15 run return run function railway:internal/tasks/phase_15 with storage railway:task_work ctx
+execute if score #test_stage rw.sys matches 16 run return run function railway:internal/tasks/phase_16 with storage railway:task_work ctx

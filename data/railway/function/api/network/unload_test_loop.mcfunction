@@ -1,5 +1,7 @@
 data modify storage railway:api result set value {ok:0b,error:"No test-loop loading lease exists."}
 execute unless data storage railway:loading lease run return 0
+execute if data storage railway:tasks active run function railway:internal/tasks/preempt with storage railway:tasks active
+execute if data storage railway:tasks active run return 0
 # Pause all prototype trains before releasing entity-ticking chunks.
 execute in minecraft:overworld as @e[type=minecraft:marker,tag=railway.active] run function railway:internal/loading/pause
 execute store result score #lease_count rw.sys run data get storage railway:loading lease.chunks

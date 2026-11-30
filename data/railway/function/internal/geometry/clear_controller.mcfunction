@@ -1,3 +1,4 @@
+execute if score @s rw.traffic matches 1 run function railway:internal/traffic/disable_controller
 function railway:internal/recovery/cancel
 function railway:internal/geometry/read_selected_factor
 scoreboard players set @s rw.geom 0

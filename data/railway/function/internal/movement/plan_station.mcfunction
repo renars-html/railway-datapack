@@ -10,5 +10,5 @@ execute unless score #arm_geometry_ok rw.sys matches 1 run return 0
 $execute as @e[type=minecraft:marker,tag=railway.active,scores={rw.train=$(id)}] store result score #armed rw.sys run function railway:internal/movement/arm_on_controller
 execute unless score #armed rw.sys matches 1 run tellraw @s {"text":"[Railway] Station could not be armed; check geometry readiness.","color":"red"}
 execute unless score #armed rw.sys matches 1 run return 0
-tellraw @s {"text":"[Railway] Station stop armed; start if currently held.","color":"aqua"}
+execute unless score #api_silent rw.sys matches 1 run tellraw @s {"text":"[Railway] Station stop armed; start if currently held.","color":"aqua"}
 return 1
